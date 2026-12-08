@@ -34,3 +34,6 @@ En GitHub, asegúrate de tener habilitado **Settings → Pages → Source: GitHu
 - `npm run build` — Compilación para producción (`dist/`)
 - `npm run preview` — Vista previa del build
 - `npm run lint` — Verificación con `oxlint`
+
+
+### Ver Web: https://eitansteven.github.io/Treidad_Frontend/
