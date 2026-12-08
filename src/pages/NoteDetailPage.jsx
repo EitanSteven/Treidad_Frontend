@@ -5,13 +5,18 @@ import { fetchNoteById } from '../api/notes'
 
 export default function NoteDetailPage() {
   const { id } = useParams()
-  const { data: note, loading, error } = useFetch(() => fetchNoteById(id), [id])
+  const fetchState = useFetch(() => fetchNoteById(id), [id])
 
   return (
     <NoteDetailView
-      note={note}
-      loading={loading}
-      error={error}
+      note={fetchState.data}
+      loading={fetchState.loading}
+      error={fetchState.error}
+      wakingUp={fetchState.wakingUp}
+      countdown={fetchState.countdown}
+      attempt={fetchState.attempt}
+      maxAttempts={fetchState.maxAttempts}
+      onRetry={fetchState.retry}
       loadingText="Cargando entrada..."
       backTo="/"
       backLabel="Volver al inicio"

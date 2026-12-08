@@ -7,6 +7,7 @@ import MarkdownRenderer from '../components/MarkdownRenderer'
 import TableOfContents from '../components/TableOfContents'
 import ArtNouveauDivider from '../components/ArtNouveauDivider'
 import LoadingSpinner from '../components/LoadingSpinner'
+import ErrorState from '../components/ErrorState'
 import { useFetch, useNotesIndex } from '../lib/hooks'
 import { fetchKingdoms, fetchKingdomResources, fetchNoteById } from '../api/notes'
 import { KINGDOM_RESOURCES, getEntryMeta } from '../lib/mapping'
@@ -17,7 +18,16 @@ export default function KingdomDetailPage() {
   const navigate = useNavigate()
   const notesIndex = useNotesIndex()
 
-  const { data: kingdomData, loading, error } = useFetch(async () => {
+  const {
+    data: kingdomData,
+    loading,
+    error,
+    wakingUp,
+    attempt,
+    maxAttempts,
+    countdown,
+    retry,
+  } = useFetch(async () => {
     const kingdoms = await fetchKingdoms()
     const summary = kingdoms?.find((k) => k.slug === slug) || null
     if (!summary) return null
@@ -25,8 +35,19 @@ export default function KingdomDetailPage() {
     return { ...summary, ...fullNote }
   }, [slug])
 
-  if (loading) return <LoadingSpinner text="Explorando reino..." />
-  if (error) return <div className="py-32 text-center text-text-muted">Error: {error}</div>
+  if (loading) {
+    return (
+      <LoadingSpinner
+        text="Explorando reino..."
+        wakingUp={wakingUp}
+        countdown={countdown}
+        attempt={attempt}
+        maxAttempts={maxAttempts}
+        onRetry={retry}
+      />
+    )
+  }
+  if (error) return <ErrorState error={error} onRetry={retry} />
 
   const meta = kingdomData ? getEntryMeta(kingdomData) : null
   const { html: loreHtml, headings } = kingdomData?.content_md
@@ -103,7 +124,8 @@ export default function KingdomDetailPage() {
 function ResourceSection({ slug, kingdomId, resource }) {
   const { data: items, loading } = useFetch(
     () => fetchKingdomResources(slug, resource.key),
-    [slug, resource.key]
+    [slug, resource.key],
+    { minLoader: false }
   )
 
   const filtered = (items || []).filter((item) => item.id !== kingdomId)

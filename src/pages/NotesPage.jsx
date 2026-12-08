@@ -6,6 +6,7 @@ import HexFrame from '../components/HexFrame'
 import HexCard from '../components/HexCard'
 import ArtNouveauDivider from '../components/ArtNouveauDivider'
 import LoadingSpinner from '../components/LoadingSpinner'
+import ErrorState from '../components/ErrorState'
 import { useFetch } from '../lib/hooks'
 import { fetchAllNotes, fetchKingdoms } from '../api/notes'
 
@@ -52,10 +53,12 @@ export default function NotesPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [inputValue, setInputValue] = useState(() => searchParams.get('q') || '')
 
-  const { data, loading, error } = useFetch(async () => {
-    const [notes, kingdoms] = await Promise.all([fetchAllNotes(), fetchKingdoms()])
-    return { notes, kingdoms }
-  })
+  const { data, loading, error, wakingUp, attempt, maxAttempts, countdown, retry } = useFetch(
+    async () => {
+      const [notes, kingdoms] = await Promise.all([fetchAllNotes(), fetchKingdoms()])
+      return { notes, kingdoms }
+    }
+  )
 
   const notesWithCovers = useMemo(() => {
     const notes = data?.notes || []
@@ -111,8 +114,19 @@ export default function NotesPage() {
     }
   }
 
-  if (loading) return <LoadingSpinner text="Reuniendo todas las notas..." />
-  if (error) return <div className="py-32 text-center text-text-muted">Error: {error}</div>
+  if (loading) {
+    return (
+      <LoadingSpinner
+        text="Reuniendo todas las notas..."
+        wakingUp={wakingUp}
+        countdown={countdown}
+        attempt={attempt}
+        maxAttempts={maxAttempts}
+        onRetry={retry}
+      />
+    )
+  }
+  if (error) return <ErrorState error={error} onRetry={retry} />
 
   const activeTags = parseSearchQuery(inputValue).tags
 

@@ -5,6 +5,7 @@ import NoteHeroBanner from './NoteHeroBanner'
 import MarkdownRenderer from './MarkdownRenderer'
 import TableOfContents from './TableOfContents'
 import LoadingSpinner from './LoadingSpinner'
+import ErrorState from './ErrorState'
 import { useNotesIndex } from '../lib/hooks'
 import { getEntryMeta } from '../lib/mapping'
 import { parseMarkdown } from '../lib/markdown'
@@ -26,6 +27,11 @@ export default function NoteDetailView({
   note,
   loading,
   error,
+  wakingUp = false,
+  countdown = 0,
+  attempt = 1,
+  maxAttempts = 3,
+  onRetry,
   loadingText = 'Cargando entrada...',
   backTo = '/',
   backLabel = 'Volver',
@@ -34,9 +40,20 @@ export default function NoteDetailView({
   const navigate = useNavigate()
   const notesIndex = useNotesIndex()
 
-  if (loading) return <LoadingSpinner text={loadingText} />
+  if (loading) {
+    return (
+      <LoadingSpinner
+        text={loadingText}
+        wakingUp={wakingUp}
+        countdown={countdown}
+        attempt={attempt}
+        maxAttempts={maxAttempts}
+        onRetry={onRetry}
+      />
+    )
+  }
   if (error) {
-    return <div className="py-32 text-center text-text-muted">Error: {error}</div>
+    return <ErrorState error={error} onRetry={onRetry} />
   }
   if (!note) {
     return <div className="py-32 text-center text-text-muted">Entrada no encontrada.</div>

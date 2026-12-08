@@ -5,13 +5,18 @@ import { fetchCharacterById } from '../api/notes'
 
 export default function CharacterDetailPage() {
   const { id } = useParams()
-  const { data: character, loading, error } = useFetch(() => fetchCharacterById(id), [id])
+  const fetchState = useFetch(() => fetchCharacterById(id), [id])
 
   return (
     <NoteDetailView
-      note={character}
-      loading={loading}
-      error={error}
+      note={fetchState.data}
+      loading={fetchState.loading}
+      error={fetchState.error}
+      wakingUp={fetchState.wakingUp}
+      countdown={fetchState.countdown}
+      attempt={fetchState.attempt}
+      maxAttempts={fetchState.maxAttempts}
+      onRetry={fetchState.retry}
       loadingText="Invocando personaje..."
       backTo="/characters"
       backLabel="Volver a Personajes"

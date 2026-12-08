@@ -133,6 +133,132 @@ input[type='search']::-webkit-search-cancel-button {
   50% { opacity: 1; transform: scale(1.04); }
 }
 
+/* ===== LOGO LOADER A (Eclipse circular + Deriva continental, 3.4s) ===== */
+@keyframes treidad-loader-wipe {
+  0%, 6% { transform: scale(0); opacity: 1; }
+  30%, 36% { transform: scale(1); opacity: 1; }
+  37%, 100% { transform: scale(0); opacity: 0; }
+}
+@keyframes treidad-loader-wior {
+  0%, 31% { transform: translate(0, 0) scale(1); opacity: 1; }
+  35% { transform: translate(0, -22px) scale(0.9); opacity: 0; }
+  72%, 100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+@keyframes treidad-loader-aher {
+  0%, 31% { transform: translate(0, 0) scale(1); opacity: 1; }
+  37% { transform: translate(-22px, 0) scale(0.9); opacity: 0; }
+  76%, 100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+@keyframes treidad-loader-whar {
+  0%, 31% { transform: translate(0, 0) scale(1); opacity: 1; }
+  39% { transform: translate(0, 22px) scale(0.9); opacity: 0; }
+  78%, 100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+@keyframes treidad-loader-island {
+  0%, 31% { transform: translate(0, 0) scale(1); opacity: 1; }
+  46% { transform: translate(0, -14px) scale(0.85); opacity: 0; }
+  84%, 100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+
+/* ===== LOGO IDLE V3 (Flotación + Destello solar + Turnos elementales, 9s) ===== */
+@keyframes treidad-hero-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes treidad-ocular-breathe {
+  0%, 100% { transform: scaleX(0.92) scaleY(0.9); opacity: 0.72; }
+  50% { transform: scaleX(1.08) scaleY(1.12); opacity: 1; }
+}
+@keyframes treidad-ocular-core {
+  0%, 100% { transform: scale(0.92); opacity: 0.55; }
+  50% { transform: scale(1.12); opacity: 0.9; }
+}
+@keyframes treidad-turn-wior {
+  0%, 34%, 100% { transform: translate(0, 0) scale(1); filter: drop-shadow(0 0 0px rgba(143,168,200,0)); }
+  6% { transform: translate(-1px, -3px) scale(1.03); filter: drop-shadow(0 0 8px rgba(143,168,200,0.75)); }
+  9% { transform: translate(1.2px, -2.5px) scale(1.03); }
+  12% { transform: translate(-1.2px, -3.5px) scale(1.04); }
+  15% { transform: translate(1px, -2.8px) scale(1.03); }
+  18% { transform: translate(0, -3px) scale(1.02); filter: drop-shadow(0 0 10px rgba(186,230,253,0.85)); }
+  28% { transform: translate(0, 0) scale(1); filter: drop-shadow(0 0 0px rgba(143,168,200,0)); }
+}
+@keyframes treidad-turn-aher {
+  0%, 33%, 68%, 100% { transform: translate(0, 0) scale(1); filter: drop-shadow(0 0 0px rgba(224,159,62,0)); }
+  39% { transform: translate(-3px, 0) scale(1.03); filter: drop-shadow(0 0 9px rgba(224,159,62,0.8)); }
+  42% { transform: translate(-2.2px, -1.2px) scale(1.04); }
+  45% { transform: translate(-3.5px, 1.2px) scale(1.04); }
+  48% { transform: translate(-2.5px, -0.8px) scale(1.03); }
+  52% { transform: translate(-3px, 0) scale(1.03); filter: drop-shadow(0 0 12px rgba(251,191,36,0.9)); }
+  62% { transform: translate(0, 0) scale(1); filter: drop-shadow(0 0 0px rgba(224,159,62,0)); }
+}
+@keyframes treidad-turn-whar {
+  0%, 66%, 100% { transform: translate(0, 0) scale(1); filter: drop-shadow(0 0 0px rgba(92,201,123,0)); }
+  72% { transform: translate(0, 3px) scale(1.03); filter: drop-shadow(0 0 9px rgba(92,201,123,0.8)); }
+  75% { transform: translate(-1.2px, 2.5px) scale(1.04); }
+  78% { transform: translate(1.2px, 3.4px) scale(1.04); }
+  81% { transform: translate(-0.8px, 2.8px) scale(1.03); }
+  85% { transform: translate(0, 3px) scale(1.02); filter: drop-shadow(0 0 12px rgba(79,227,212,0.85)); }
+  95% { transform: translate(0, 0) scale(1); filter: drop-shadow(0 0 0px rgba(92,201,123,0)); }
+}
+@keyframes treidad-turn-island {
+  0%, 66%, 100% { transform: translateY(0); }
+  76%, 86% { transform: translateY(-4px); }
+}
+@keyframes treidad-spark-wior-1 {
+  0%, 8% { transform: translate(0, 0) scale(0); opacity: 0; }
+  14% { transform: translate(-6px, -10px) scale(1.1); opacity: 1; }
+  28% { transform: translate(-14px, -26px) scale(0.3); opacity: 0; }
+  29%, 100% { opacity: 0; }
+}
+@keyframes treidad-spark-wior-2 {
+  0%, 10% { transform: translate(0, 0) scale(0); opacity: 0; }
+  16% { transform: translate(8px, -11px) scale(1); opacity: 1; }
+  31% { transform: translate(18px, -25px) scale(0.2); opacity: 0; }
+  32%, 100% { opacity: 0; }
+}
+@keyframes treidad-spark-aher-1 {
+  0%, 40% { transform: translate(0, 0) scale(0); opacity: 0; }
+  47% { transform: translate(-12px, -6px) scale(1.15); opacity: 1; }
+  61% { transform: translate(-28px, -14px) scale(0.25); opacity: 0; }
+  62%, 100% { opacity: 0; }
+}
+@keyframes treidad-spark-aher-2 {
+  0%, 42% { transform: translate(0, 0) scale(0); opacity: 0; }
+  49% { transform: translate(-11px, 8px) scale(1); opacity: 1; }
+  63% { transform: translate(-25px, 19px) scale(0.25); opacity: 0; }
+  64%, 100% { opacity: 0; }
+}
+@keyframes treidad-spark-whar-1 {
+  0%, 73% { transform: translate(0, 0) scale(0); opacity: 0; }
+  80% { transform: translate(10px, 8px) scale(1.1); opacity: 1; }
+  94% { transform: translate(24px, 18px) scale(0.25); opacity: 0; }
+  95%, 100% { opacity: 0; }
+}
+@keyframes treidad-spark-whar-2 {
+  0%, 75% { transform: translate(0, 0) scale(0); opacity: 0; }
+  82% { transform: translate(-6px, 12px) scale(1); opacity: 1; }
+  96% { transform: translate(-14px, 26px) scale(0.25); opacity: 0; }
+  97%, 100% { opacity: 0; }
+}
+@keyframes treidad-ripple-wior {
+  0%, 10% { transform: scale(0.4); opacity: 0; stroke-width: 2.5; }
+  14% { opacity: 0.85; }
+  31% { transform: scale(1.9); opacity: 0; stroke-width: 0.5; }
+  32%, 100% { opacity: 0; }
+}
+@keyframes treidad-ripple-aher {
+  0%, 42% { transform: scale(0.4); opacity: 0; stroke-width: 2.5; }
+  46% { opacity: 0.85; }
+  63% { transform: scale(1.9); opacity: 0; stroke-width: 0.5; }
+  64%, 100% { opacity: 0; }
+}
+@keyframes treidad-ripple-whar {
+  0%, 75% { transform: scale(0.4); opacity: 0; stroke-width: 2.5; }
+  79% { opacity: 0.85; }
+  96% { transform: scale(1.9); opacity: 0; stroke-width: 0.5; }
+  97%, 100% { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .ambient-drift {
     animation: drift 26s ease-in-out infinite alternate;
@@ -146,6 +272,35 @@ input[type='search']::-webkit-search-cancel-button {
   .treidad-pulse {
     animation: pulse-soft 2.2s ease-in-out infinite;
   }
+
+  .treidad-loader .wipe-circle {
+    animation: treidad-loader-wipe 3.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    transform-origin: 118px 60px;
+  }
+  .treidad-loader .part-wior { animation: treidad-loader-wior 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; transform-origin: 66px 33px; }
+  .treidad-loader .part-aher { animation: treidad-loader-aher 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; transform-origin: 39px 60px; }
+  .treidad-loader .part-whar { animation: treidad-loader-whar 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; transform-origin: 66px 87px; }
+  .treidad-loader .part-island { animation: treidad-loader-island 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; transform-origin: 66px 72px; }
+
+  .treidad-hero-float { animation: treidad-hero-float 6s ease-in-out infinite; }
+  .treidad-ocular-ray { animation: treidad-ocular-breathe 5.5s ease-in-out infinite; transform-origin: center; }
+  .treidad-ocular-core { animation: treidad-ocular-core 4s ease-in-out infinite; transform-origin: center; }
+
+  .treidad-idle .part-wior { animation: treidad-turn-wior 9s ease-in-out infinite; transform-origin: 66px 33px; }
+  .treidad-idle .part-aher { animation: treidad-turn-aher 9s ease-in-out infinite; transform-origin: 39px 60px; }
+  .treidad-idle .part-whar { animation: treidad-turn-whar 9s ease-in-out infinite; transform-origin: 66px 87px; }
+  .treidad-idle .part-island { animation: treidad-turn-island 9s ease-in-out infinite; }
+
+  .treidad-idle .sw1 { animation: treidad-spark-wior-1 9s ease-out infinite; transform-origin: 66px 18px; }
+  .treidad-idle .sw2 { animation: treidad-spark-wior-2 9s ease-out infinite; transform-origin: 76px 24px; }
+  .treidad-idle .sa1 { animation: treidad-spark-aher-1 9s ease-out infinite; transform-origin: 22px 54px; }
+  .treidad-idle .sa2 { animation: treidad-spark-aher-2 9s ease-out infinite; transform-origin: 24px 67px; }
+  .treidad-idle .sh1 { animation: treidad-spark-whar-1 9s ease-out infinite; transform-origin: 78px 94px; }
+  .treidad-idle .sh2 { animation: treidad-spark-whar-2 9s ease-out infinite; transform-origin: 60px 102px; }
+
+  .treidad-idle .rw { animation: treidad-ripple-wior 9s ease-out infinite; transform-origin: 66px 33px; }
+  .treidad-idle .ra { animation: treidad-ripple-aher 9s ease-out infinite; transform-origin: 39px 60px; }
+  .treidad-idle .rh { animation: treidad-ripple-whar 9s ease-out infinite; transform-origin: 66px 87px; }
 }
 
 /* ===== LORE CONTENT (markdown) ===== */

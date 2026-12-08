@@ -5,19 +5,32 @@ import TreidadLogo from '../components/svg/TreidadLogo'
 import HexCard from '../components/HexCard'
 import ArtNouveauDivider from '../components/ArtNouveauDivider'
 import LoadingSpinner from '../components/LoadingSpinner'
+import ErrorState from '../components/ErrorState'
 import { useFetch } from '../lib/hooks'
 import { fetchAllNotes, fetchKingdoms } from '../api/notes'
 import { CATEGORIES } from '../lib/mapping'
 
 export default function HomePage() {
   const navigate = useNavigate()
-  const { data, loading, error } = useFetch(async () => {
-    const [notes, kingdoms] = await Promise.all([fetchAllNotes(), fetchKingdoms()])
-    return { notes, kingdoms }
-  })
+  const { data, loading, error, wakingUp, attempt, maxAttempts, countdown, retry } = useFetch(
+    async () => {
+      const [notes, kingdoms] = await Promise.all([fetchAllNotes(), fetchKingdoms()])
+      return { notes, kingdoms }
+    }
+  )
 
-  if (loading) return <LoadingSpinner />
-  if (error) return <div className="py-32 text-center text-text-muted">Error: {error}</div>
+  if (loading) {
+    return (
+      <LoadingSpinner
+        wakingUp={wakingUp}
+        countdown={countdown}
+        attempt={attempt}
+        maxAttempts={maxAttempts}
+        onRetry={retry}
+      />
+    )
+  }
+  if (error) return <ErrorState error={error} onRetry={retry} />
 
   const notes = (data?.notes || []).filter((n) => n.categoria !== 'test')
   const coverById = new Map((data?.kingdoms || []).map((k) => [k.id, k.cover_image]))
@@ -72,16 +85,8 @@ export default function HomePage() {
           <strong className="text-gold font-semibold">Bosque de las Deidades</strong> y los
           Fragmentos Blancos que sostienen sus reinos, sus linajes y sus artes mágicas.
         </p>
-        <div className="relative mt-10 flex items-center justify-center">
-          <div
-            aria-hidden="true"
-            className="absolute h-36 w-36 rounded-full blur-2xl opacity-25"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(224,159,62,0.45), rgba(92,201,123,0.25), transparent 70%)',
-            }}
-          />
-          <TreidadLogo size={136} className="relative" />
+        <div className="relative mt-10 flex items-center justify-center py-4">
+          <TreidadLogo size={148} variant="idle" />
         </div>
       </motion.section>
 

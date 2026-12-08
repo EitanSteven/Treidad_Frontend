@@ -4,14 +4,27 @@ import HexFrame from '../components/HexFrame'
 import HexCard from '../components/HexCard'
 import ArtNouveauDivider from '../components/ArtNouveauDivider'
 import LoadingSpinner from '../components/LoadingSpinner'
+import ErrorState from '../components/ErrorState'
 import { useFetch } from '../lib/hooks'
 import { fetchMagic } from '../api/notes'
 
 export default function MagicPage() {
-  const { data: magic, loading, error } = useFetch(fetchMagic)
+  const { data: magic, loading, error, wakingUp, attempt, maxAttempts, countdown, retry } =
+    useFetch(fetchMagic)
 
-  if (loading) return <LoadingSpinner text="Descifrando magia..." />
-  if (error) return <div className="py-32 text-center text-text-muted">Error: {error}</div>
+  if (loading) {
+    return (
+      <LoadingSpinner
+        text="Descifrando magia..."
+        wakingUp={wakingUp}
+        countdown={countdown}
+        attempt={attempt}
+        maxAttempts={maxAttempts}
+        onRetry={retry}
+      />
+    )
+  }
+  if (error) return <ErrorState error={error} onRetry={retry} />
 
   return (
     <div className="mx-auto max-w-5xl px-4 sm:px-6 pb-24 pt-14">
