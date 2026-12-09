@@ -7,7 +7,6 @@ import {
   ExternalLink,
   Feather,
   Image as ImageIcon,
-  Plus,
   Save,
   Trash2,
   X,
@@ -38,6 +37,15 @@ const CATEGORY_SUGGESTIONS = [
   'escena',
 ]
 
+const SECONDARY_ACTION_BTN =
+  'inline-flex min-h-[40px] items-center gap-1.5 border border-border-light bg-surface px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-text-secondary hover:border-cyan/50 hover:text-cyan transition-colors hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold'
+
+const DELETE_ACTION_BTN =
+  'inline-flex min-h-[40px] items-center gap-1.5 border border-ember/45 bg-ember/10 px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-ember hover:bg-ember hover:text-void transition-colors hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold'
+
+const SAVE_ACTION_BTN =
+  'inline-flex min-h-[40px] items-center gap-2 bg-gold px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-void hover:brightness-110 transition-all hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold disabled:opacity-60'
+
 function slugify(str) {
   return (str || '')
     .toLowerCase()
@@ -54,10 +62,8 @@ function buildInitialForm(note) {
       title: '',
       slug: '',
       categoria: '',
-      nivel: '',
       resumen: '',
       cover_image: '',
-      images: [],
       content_md: '',
     }
   }
@@ -65,10 +71,8 @@ function buildInitialForm(note) {
     title: note.title || '',
     slug: note.slug || '',
     categoria: note.categoria || '',
-    nivel: note.nivel || '',
     resumen: note.resumen || '',
     cover_image: note.cover_image || '',
-    images: Array.isArray(note.images) ? note.images : [],
     content_md: note.content_md || '',
   }
 }
@@ -151,7 +155,6 @@ function NoteEditorWorkspace({ id, isEditMode, fetchedNote, notesIndex }) {
   const [saveNotice, setSaveNotice] = useState('')
   const [pendingDraft, setPendingDraft] = useState(() => readPendingDraft(draftKey, initialForm))
   const [imagePickerMode, setImagePickerMode] = useState(null)
-  const [galleryUrlInput, setGalleryUrlInput] = useState('')
   const [deleteOpen, setDeleteOpen] = useState(false)
 
   // Guardado automático de borrador local
@@ -201,11 +204,9 @@ function NoteEditorWorkspace({ id, isEditMode, fetchedNote, notesIndex }) {
       title: cleanTitle,
       slug: cleanSlug,
       categoria: cleanCategory,
-      nivel: form.nivel.trim() || null,
       resumen: form.resumen.trim() || null,
       content_md: form.content_md,
       cover_image: form.cover_image.trim() || null,
-      images: form.images.filter(Boolean),
     }
 
     try {
@@ -259,20 +260,33 @@ function NoteEditorWorkspace({ id, isEditMode, fetchedNote, notesIndex }) {
     })
   }
 
-  const addGalleryUrl = (url) => {
-    const clean = (url || '').trim()
-    if (!clean) return
-    setForm((prev) => ({
-      ...prev,
-      images: prev.images.includes(clean) ? prev.images : [...prev.images, clean],
-    }))
-    setGalleryUrlInput('')
-  }
+  const renderPrimaryActions = () => (
+    <>
+      {isEditMode && (
+        <button
+          type="button"
+          onClick={() => setDeleteOpen(true)}
+          className={DELETE_ACTION_BTN}
+        >
+          <Trash2 size={14} aria-hidden="true" /> Eliminar
+        </button>
+      )}
+      <button
+        type="button"
+        disabled={saving}
+        onClick={handleSave}
+        className={SAVE_ACTION_BTN}
+      >
+        <Save size={15} aria-hidden="true" />
+        {saving ? 'Guardando...' : isEditMode ? 'Guardar cambios' : 'Crear nota'}
+      </button>
+    </>
+  )
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 pb-24 pt-10 space-y-6">
-      {/* Barra superior de acciones */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/80 pb-4">
+    <div className="mx-auto w-[80%] px-4 sm:px-6 pb-24 pt-10 space-y-6">
+      {/* Cabecera y barra de acciones */}
+      <div className="space-y-4 border-b border-border/80 pb-4">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
@@ -296,40 +310,25 @@ function NoteEditorWorkspace({ id, isEditMode, fetchedNote, notesIndex }) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setImagePickerMode('browse')}
-            className="inline-flex min-h-[40px] items-center gap-1.5 border border-cyan/45 bg-surface px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-cyan hover:bg-cyan hover:text-void transition-colors hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold"
-          >
-            <ImageIcon size={14} aria-hidden="true" /> Galería
-          </button>
-          {publishedRoute && (
-            <Link
-              to={publishedRoute}
-              className="inline-flex min-h-[40px] items-center gap-1.5 border border-border-light bg-surface px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-text-secondary hover:border-cyan/50 hover:text-cyan transition-colors hex-clip-sm"
-            >
-              <ExternalLink size={14} aria-hidden="true" /> Ver publicada
-            </Link>
-          )}
-          {isEditMode && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            {publishedRoute && (
+              <Link to={publishedRoute} className={SECONDARY_ACTION_BTN}>
+                <ExternalLink size={14} aria-hidden="true" /> Ver publicada
+              </Link>
+            )}
+          </div>
+
+          <div className="ml-auto flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              onClick={() => setDeleteOpen(true)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 border border-ember/45 bg-ember/10 px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-ember hover:bg-ember hover:text-void transition-colors hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold"
+              onClick={() => setImagePickerMode('browse')}
+              className={SECONDARY_ACTION_BTN}
             >
-              <Trash2 size={14} aria-hidden="true" /> Eliminar
+              <ImageIcon size={14} aria-hidden="true" /> Galería
             </button>
-          )}
-          <button
-            type="button"
-            disabled={saving}
-            onClick={handleSave}
-            className="inline-flex min-h-[40px] items-center gap-2 bg-gold px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] text-void hover:brightness-110 transition-all hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold disabled:opacity-60"
-          >
-            <Save size={15} aria-hidden="true" />
-            {saving ? 'Guardando...' : isEditMode ? 'Guardar cambios' : 'Crear nota'}
-          </button>
+            {renderPrimaryActions()}
+          </div>
         </div>
       </div>
 
@@ -344,7 +343,14 @@ function NoteEditorWorkspace({ id, isEditMode, fetchedNote, notesIndex }) {
             <button
               type="button"
               onClick={() => {
-                setForm(pendingDraft)
+                setForm({
+                  title: pendingDraft.title || '',
+                  slug: pendingDraft.slug || '',
+                  categoria: pendingDraft.categoria || '',
+                  resumen: pendingDraft.resumen || '',
+                  cover_image: pendingDraft.cover_image || '',
+                  content_md: pendingDraft.content_md || '',
+                })
                 setPendingDraft(null)
               }}
               className="bg-cyan px-3 py-1.5 font-bold uppercase tracking-[0.12em] text-void"
@@ -485,50 +491,30 @@ function NoteEditorWorkspace({ id, isEditMode, fetchedNote, notesIndex }) {
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="flex flex-col gap-1.5">
-                <label
-                  htmlFor="note-nivel"
-                  className="text-xs font-semibold uppercase tracking-[0.14em] text-gold"
-                >
-                  Nivel / Rango (opcional)
-                </label>
+            <div className="flex flex-col gap-1.5">
+              <label
+                htmlFor="note-cover"
+                className="text-xs font-semibold uppercase tracking-[0.14em] text-gold"
+              >
+                Imagen de portada (URL)
+              </label>
+              <div className="flex flex-wrap items-center gap-2">
                 <input
-                  id="note-nivel"
-                  name="nivel"
-                  type="text"
-                  value={form.nivel}
-                  onChange={(e) => updateField('nivel', e.target.value)}
-                  placeholder="ej: Nivel IV"
-                  className="min-h-[42px] border border-border-light bg-surface px-3 py-2 text-sm text-text-primary placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-gold"
+                  id="note-cover"
+                  name="cover_image"
+                  type="url"
+                  value={form.cover_image}
+                  onChange={(e) => updateField('cover_image', e.target.value)}
+                  placeholder="https://..."
+                  className="min-h-[42px] flex-1 border border-border-light bg-surface px-3 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-gold"
                 />
-              </div>
-
-              <div className="flex flex-col gap-1.5 sm:col-span-2">
-                <label
-                  htmlFor="note-cover"
-                  className="text-xs font-semibold uppercase tracking-[0.14em] text-gold"
+                <button
+                  type="button"
+                  onClick={() => setImagePickerMode('cover')}
+                  className="inline-flex min-h-[42px] items-center gap-1.5 border border-gold/40 bg-gold/10 px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-gold hover:bg-gold hover:text-void transition-colors"
                 >
-                  Imagen de portada (URL)
-                </label>
-                <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    id="note-cover"
-                    name="cover_image"
-                    type="url"
-                    value={form.cover_image}
-                    onChange={(e) => updateField('cover_image', e.target.value)}
-                    placeholder="https://..."
-                    className="min-h-[42px] flex-1 border border-border-light bg-surface px-3 py-2 font-mono text-xs text-text-primary placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-gold"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setImagePickerMode('cover')}
-                    className="inline-flex min-h-[42px] items-center gap-1.5 border border-gold/40 bg-gold/10 px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-gold hover:bg-gold hover:text-void transition-colors"
-                  >
-                    <ImageIcon size={14} aria-hidden="true" /> Elegir / Subir
-                  </button>
-                </div>
+                  <ImageIcon size={14} aria-hidden="true" /> Elegir / Subir
+                </button>
               </div>
             </div>
 
@@ -569,62 +555,6 @@ function NoteEditorWorkspace({ id, isEditMode, fetchedNote, notesIndex }) {
                 </div>
               )}
             </div>
-
-            {/* Galería extra */}
-            <div className="space-y-2 border-t border-border/70 pt-3">
-              <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-gold">
-                Galería adicional ({form.images.length})
-              </span>
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  type="url"
-                  aria-label="URL de imagen para galería"
-                  value={galleryUrlInput}
-                  onChange={(e) => setGalleryUrlInput(e.target.value)}
-                  placeholder="Pegar URL de imagen para galería..."
-                  className="min-h-[38px] flex-1 min-w-[220px] border border-border-light bg-surface px-3 py-1.5 font-mono text-xs text-text-primary placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-gold"
-                />
-                <button
-                  type="button"
-                  onClick={() => addGalleryUrl(galleryUrlInput)}
-                  className="inline-flex min-h-[38px] items-center gap-1 border border-border-light bg-surface px-3 py-1.5 text-xs font-semibold text-text-secondary hover:border-gold/40 hover:text-text-primary"
-                >
-                  <Plus size={14} aria-hidden="true" /> Añadir URL
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setImagePickerMode('gallery')}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 border border-cyan/40 bg-cyan/10 px-3 py-1.5 text-xs font-semibold text-cyan hover:bg-cyan hover:text-void transition-colors"
-                >
-                  <ImageIcon size={14} aria-hidden="true" /> Subir / Explorar Storage
-                </button>
-              </div>
-              {form.images.length > 0 && (
-                <div className="flex flex-wrap gap-2.5 pt-1">
-                  {form.images.map((url) => (
-                    <div
-                      key={url}
-                      className="relative h-16 w-24 overflow-hidden border border-border-light bg-surface"
-                    >
-                      <img src={url} alt="" className="h-full w-full object-cover" />
-                      <button
-                        type="button"
-                        aria-label="Quitar imagen de galería"
-                        onClick={() =>
-                          setForm((prev) => ({
-                            ...prev,
-                            images: prev.images.filter((item) => item !== url),
-                          }))
-                        }
-                        className="absolute right-0.5 top-0.5 bg-abyss/85 p-0.5 text-text-secondary hover:text-ember"
-                      >
-                        <X size={12} aria-hidden="true" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
           </div>
         )}
       </section>
@@ -637,6 +567,11 @@ function NoteEditorWorkspace({ id, isEditMode, fetchedNote, notesIndex }) {
         notesIndex={notesIndex}
         onSaveShortcut={handleSave}
       />
+
+      {/* Acciones finales al pie del editor */}
+      <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-border/80 pt-4">
+        {renderPrimaryActions()}
+      </div>
 
       <ImageManagerModal
         open={Boolean(imagePickerMode)}
@@ -651,8 +586,6 @@ function NoteEditorWorkspace({ id, isEditMode, fetchedNote, notesIndex }) {
           if (!img?.url) return
           if (modeUsed === 'cover') {
             updateField('cover_image', img.url)
-          } else if (modeUsed === 'gallery') {
-            addGalleryUrl(img.url)
           }
         }}
       />
