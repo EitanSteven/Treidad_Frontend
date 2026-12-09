@@ -1,5 +1,6 @@
+import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ChevronRight, Compass } from 'lucide-react'
 import TreidadLogo from '../components/svg/TreidadLogo'
 import HexCard from '../components/HexCard'
@@ -9,15 +10,44 @@ import ErrorState from '../components/ErrorState'
 import { useFetch } from '../lib/hooks'
 import { fetchAllNotes, fetchKingdoms } from '../api/notes'
 import { CATEGORIES } from '../lib/mapping'
+import { getRecentEntries, MAX_RECENT_ENTRIES } from '../lib/recentEntries'
 
 export default function HomePage() {
   const navigate = useNavigate()
+  const [storedRecent, setStoredRecent] = useState(() => getRecentEntries())
+
+  useEffect(() => {
+    const syncRecent = () => setStoredRecent(getRecentEntries())
+    syncRecent()
+    window.addEventListener('storage', syncRecent)
+    return () => window.removeEventListener('storage', syncRecent)
+  }, [])
+
   const { data, loading, error, wakingUp, attempt, maxAttempts, countdown, retry } = useFetch(
     async () => {
       const [notes, kingdoms] = await Promise.all([fetchAllNotes(), fetchKingdoms()])
       return { notes, kingdoms }
     }
   )
+
+  const recentEntries = useMemo(() => {
+    const rawNotes = (data?.notes || []).filter((n) => n.categoria !== 'test')
+    const notesById = new Map(rawNotes.map((n) => [String(n.id), n]))
+    const coverById = new Map((data?.kingdoms || []).map((k) => [String(k.id), k.cover_image]))
+
+    return storedRecent
+      .filter((entry) => rawNotes.length === 0 || notesById.has(String(entry.id)))
+      .slice(0, MAX_RECENT_ENTRIES)
+      .map((entry) => {
+        const fresh = notesById.get(String(entry.id))
+        return {
+          ...entry,
+          ...fresh,
+          cover_image:
+            fresh?.cover_image || entry.cover_image || coverById.get(String(entry.id)) || null,
+        }
+      })
+  }, [data, storedRecent])
 
   if (loading) {
     return (
@@ -33,7 +63,6 @@ export default function HomePage() {
   if (error) return <ErrorState error={error} onRetry={retry} />
 
   const notes = (data?.notes || []).filter((n) => n.categoria !== 'test')
-  const coverById = new Map((data?.kingdoms || []).map((k) => [k.id, k.cover_image]))
 
   const kingdomNotes = notes.filter((n) => n.categoria === 'reino')
   const characterNotes = notes.filter(
@@ -47,11 +76,6 @@ export default function HomePage() {
     { ...CATEGORIES[2], count: magicNotes.length },
   ]
 
-  const recentEntries = notes.slice(0, 6).map((entry) => ({
-    ...entry,
-    cover_image: entry.cover_image || coverById.get(entry.id) || null,
-  }))
-
   return (
     <div>
       <motion.section
@@ -63,9 +87,9 @@ export default function HomePage() {
         <div className="mb-5 flex items-center gap-2 text-gold">
           <span
             className="text-xs font-semibold uppercase tracking-[0.35em]"
-            style={{ fontFamily: 'var(--font-rajdhani)' }}
+            style={{ fontFamily: 'var(--font-sans)' }}
           >
-            Compendio de Treidad
+            Archivo de Treidad
           </span>
         </div>
         <h1
@@ -76,14 +100,14 @@ export default function HomePage() {
         </h1>
         <p
           className="mt-4 max-w-2xl text-base leading-relaxed text-text-secondary sm:text-lg"
-          style={{ fontFamily: 'var(--font-rajdhani)' }}
+          style={{ fontFamily: 'var(--font-sans)' }}
         >
           Un mundo moldeado por tres continentes —{' '}
           <strong className="text-wior font-semibold">Wior</strong>,{' '}
           <strong className="text-aher font-semibold">Aher</strong> y{' '}
-          <strong className="text-whar font-semibold">Whar</strong> — bajo el pulso del{' '}
-          <strong className="text-gold font-semibold">Bosque de las Deidades</strong> y los
-          Fragmentos Blancos que sostienen sus reinos, sus linajes y sus artes mágicas.
+          <strong className="text-whar font-semibold">Whar</strong> — bajo el pulso de los{' '}
+          <strong className="text-white font-semibold">Los Fragmentos Blancos</strong> y los
+          que sostienen sus reinos, sus linajes y sus artes mágicas.
         </p>
         <div className="relative mt-10 flex items-center justify-center py-4">
           <TreidadLogo size={148} variant="idle" />
@@ -97,9 +121,9 @@ export default function HomePage() {
           <Compass size={18} className="text-gold" />
           <h2
             className="text-sm font-semibold uppercase tracking-[0.25em] text-gold"
-            style={{ fontFamily: 'var(--font-rajdhani)' }}
+            style={{ fontFamily: 'var(--font-sans)' }}
           >
-            Explorar el compendio
+            Explorar el archivo
           </h2>
         </div>
         <div className="grid gap-5 sm:grid-cols-3">
@@ -159,17 +183,41 @@ export default function HomePage() {
       <ArtNouveauDivider />
 
       <section className="mx-auto max-w-5xl px-4 sm:px-6 pb-24 pt-4">
-        <h2
-          className="text-sm font-semibold uppercase tracking-[0.25em] text-gold mb-8"
-          style={{ fontFamily: 'var(--font-rajdhani)' }}
-        >
-          Entradas destacadas
-        </h2>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {recentEntries.map((entry, i) => (
-            <HexCard key={entry.id} entry={entry} index={i} />
-          ))}
+        <div className="mb-8 flex items-center justify-between gap-4">
+          <h2
+            className="text-sm font-semibold uppercase tracking-[0.25em] text-gold"
+            style={{ fontFamily: 'var(--font-sans)' }}
+          >
+            Últimas entradas
+          </h2>
+          {recentEntries.length > 0 && (
+            <span
+              className="text-xs text-text-muted"
+              style={{ fontFamily: 'var(--font-mono)' }}
+            >
+              {recentEntries.length}/{MAX_RECENT_ENTRIES}
+            </span>
+          )}
         </div>
+        {recentEntries.length > 0 ? (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {recentEntries.map((entry, i) => (
+              <HexCard key={entry.id} entry={entry} index={i} />
+            ))}
+          </div>
+        ) : (
+          <div className="border border-border bg-deep/60 px-6 py-12 text-center space-y-3 hex-clip">
+            <p className="text-sm sm:text-base text-text-secondary">
+              Aún no has leído ninguna entrada. Las últimas notas que visites aparecerán aquí.
+            </p>
+            <Link
+              to="/notes"
+              className="inline-flex items-center gap-2 border border-gold/40 bg-gold/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.15em] text-gold hover:bg-gold hover:text-void transition-colors focus-visible:outline-2 focus-visible:outline-gold"
+            >
+              Explorar notas <ChevronRight size={14} />
+            </Link>
+          </div>
+        )}
       </section>
     </div>
   )

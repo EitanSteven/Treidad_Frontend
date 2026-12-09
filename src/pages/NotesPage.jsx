@@ -165,7 +165,7 @@ export default function NotesPage() {
             <label
               htmlFor="notes-search"
               className="text-xs font-semibold uppercase tracking-[0.16em] text-gold"
-              style={{ fontFamily: 'var(--font-rajdhani)' }}
+              style={{ fontFamily: 'var(--font-sans)' }}
             >
               Buscar notas o filtrar por etiqueta (#)
             </label>

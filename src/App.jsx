@@ -25,7 +25,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div
         className="min-h-screen flex flex-col text-text-primary"
-        style={{ fontFamily: 'var(--font-rajdhani)' }}
+        style={{ fontFamily: 'var(--font-sans)' }}
       >
         <AmbientBackground />
         <ScrollReset />

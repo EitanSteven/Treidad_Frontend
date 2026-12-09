@@ -17,7 +17,7 @@ export default function LoadingSpinner({
       <TreidadLogo size={112} variant="loader" />
       <p
         className="text-sm text-text-muted tracking-widest uppercase"
-        style={{ fontFamily: 'var(--font-rajdhani)' }}
+        style={{ fontFamily: 'var(--font-sans)' }}
       >
         {wakingUp ? 'Despertando el Servidor' : text}
       </p>

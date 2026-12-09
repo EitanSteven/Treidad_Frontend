@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowLeft } from 'lucide-react'
@@ -12,6 +13,7 @@ import { useFetch, useNotesIndex } from '../lib/hooks'
 import { fetchKingdoms, fetchKingdomResources, fetchNoteById } from '../api/notes'
 import { KINGDOM_RESOURCES, getEntryMeta } from '../lib/mapping'
 import { parseMarkdown } from '../lib/markdown'
+import { recordRecentEntry } from '../lib/recentEntries'
 
 export default function KingdomDetailPage() {
   const { slug } = useParams()
@@ -34,6 +36,12 @@ export default function KingdomDetailPage() {
     const fullNote = await fetchNoteById(summary.id)
     return { ...summary, ...fullNote }
   }, [slug])
+
+  useEffect(() => {
+    if (kingdomData?.id) {
+      recordRecentEntry(kingdomData)
+    }
+  }, [kingdomData])
 
   if (loading) {
     return (
@@ -72,7 +80,7 @@ export default function KingdomDetailPage() {
               type="button"
               onClick={() => navigate('/kingdoms')}
               className="flex items-center gap-2 text-xs uppercase tracking-[0.15em] text-text-muted hover:text-gold transition-colors mb-6 rounded focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-4"
-              style={{ fontFamily: 'var(--font-rajdhani)' }}
+              style={{ fontFamily: 'var(--font-sans)' }}
             >
               <ArrowLeft size={13} /> Volver a Reinos
             </button>
@@ -139,7 +147,7 @@ function ResourceSection({ slug, kingdomId, resource }) {
         <Icon size={18} className="text-gold" />
         <h2
           className="text-sm font-semibold uppercase tracking-[0.2em] text-gold"
-          style={{ fontFamily: 'var(--font-rajdhani)' }}
+          style={{ fontFamily: 'var(--font-sans)' }}
         >
           {resource.label}
         </h2>

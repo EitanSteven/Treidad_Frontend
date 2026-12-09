@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowLeft } from 'lucide-react'
@@ -9,6 +10,7 @@ import ErrorState from './ErrorState'
 import { useNotesIndex } from '../lib/hooks'
 import { getEntryMeta } from '../lib/mapping'
 import { parseMarkdown } from '../lib/markdown'
+import { recordRecentEntry } from '../lib/recentEntries'
 
 function formatDate(iso) {
   if (!iso) return ''
@@ -39,6 +41,12 @@ export default function NoteDetailView({
 }) {
   const navigate = useNavigate()
   const notesIndex = useNotesIndex()
+
+  useEffect(() => {
+    if (note?.id) {
+      recordRecentEntry(note)
+    }
+  }, [note])
 
   if (loading) {
     return (
@@ -84,7 +92,7 @@ export default function NoteDetailView({
             type="button"
             onClick={() => navigate(backTo)}
             className="flex items-center gap-2 text-xs uppercase tracking-[0.15em] text-text-muted hover:text-gold transition-colors mb-6 rounded focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-4"
-            style={{ fontFamily: 'var(--font-rajdhani)' }}
+            style={{ fontFamily: 'var(--font-sans)' }}
           >
             <ArrowLeft size={13} /> {backLabel}
           </button>
@@ -111,7 +119,7 @@ export default function NoteDetailView({
             <section className="mt-12 space-y-4">
               <h2
                 className="text-sm font-semibold uppercase tracking-[0.2em] text-gold"
-                style={{ fontFamily: 'var(--font-rajdhani)' }}
+                style={{ fontFamily: 'var(--font-sans)' }}
               >
                 Galería
               </h2>

@@ -100,7 +100,7 @@ export default function HexCard({
         {route && (
           <div
             className="mt-auto flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.15em]"
-            style={{ color, fontFamily: 'var(--font-rajdhani)' }}
+            style={{ color, fontFamily: 'var(--font-sans)' }}
           >
             Abrir entrada <ChevronRight size={14} />
           </div>

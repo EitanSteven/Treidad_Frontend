@@ -10,7 +10,7 @@ export default function Footer() {
           <TreidadLogo size={18} />
           <span
             className="text-xs font-semibold uppercase tracking-[0.2em] text-text-muted"
-            style={{ fontFamily: 'var(--font-rajdhani)' }}
+            style={{ fontFamily: 'var(--font-sans)' }}
           >
             Compendio de Treidad
           </span>
