@@ -6,6 +6,7 @@ import {
   Map,
   Users,
   Sparkles,
+  Spool,
   Bug,
   Crown,
   Shield,
@@ -15,6 +16,9 @@ import {
   Leaf,
   Bone,
   Compass,
+  Layers2,
+  UtilityPole,
+  Hexagon,
   Star,
 } from 'lucide-react'
 
@@ -27,11 +31,11 @@ const KINGDOM_COLORS = {
 }
 
 const KINGDOM_ICONS = {
-  acnil: Bug,
-  leim: Flame,
+  acnil: Spool,
+  leim: Hexagon,
   sylvar: Leaf,
-  antimia: Bone,
-  thornel: Skull,
+  antimia: Layers2,
+  thornel: UtilityPole,
 }
 
 const CATEGORY_META = {
