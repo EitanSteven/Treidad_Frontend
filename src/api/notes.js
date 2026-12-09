@@ -6,10 +6,24 @@ function createWakeupError(message) {
   return err
 }
 
-async function request(path) {
+async function request(path, options = {}) {
+  const { method = 'GET', body, token, isFormData = false } = options
+  const headers = {}
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+  if (body && !isFormData) {
+    headers['Content-Type'] = 'application/json'
+  }
+
   let res
   try {
-    res = await fetch(`${API_BASE_URL}${path}`)
+    res = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      headers,
+      body: body ? (isFormData ? body : JSON.stringify(body)) : undefined,
+    })
   } catch (err) {
     throw createWakeupError(err?.message)
   }
@@ -19,8 +33,11 @@ async function request(path) {
   }
 
   const json = await res.json().catch(() => ({}))
-  if (!res.ok || !json.success) {
-    throw new Error(json.error || json.message || `Error ${res.status} al consultar la API`)
+  const isSuccess = json.success ?? json.succes
+  if (!res.ok || !isSuccess) {
+    const err = new Error(json.error || json.message || `Error ${res.status} al consultar la API`)
+    err.status = res.status
+    throw err
   }
   return json.data
 }
@@ -63,4 +80,53 @@ export function fetchMagic() {
 
 export function fetchMagicById(id) {
   return request(`/magic/${id}`).then(unwrapSingle)
+}
+
+export function loginWriter({ email, password }) {
+  return request('/users/login', {
+    method: 'POST',
+    body: { email, password },
+  })
+}
+
+export function createNote(noteData, token) {
+  return request('/notes/note', {
+    method: 'POST',
+    body: noteData,
+    token,
+  })
+}
+
+export function updateNote(noteId, noteData, token) {
+  return request(`/notes/note/${noteId}`, {
+    method: 'PUT',
+    body: noteData,
+    token,
+  })
+}
+
+export function deleteNote(noteId, token) {
+  return request(`/notes/note/${noteId}`, {
+    method: 'DELETE',
+    token,
+  })
+}
+
+export function fetchImages(folder, token) {
+  const query = folder ? `?folder=${encodeURIComponent(folder)}` : ''
+  return request(`/images${query}`, { token })
+}
+
+export function uploadImage({ file, folder }, token) {
+  const formData = new FormData()
+  if (folder) {
+    formData.append('folder', folder)
+  }
+  formData.append('image', file)
+  return request('/images', {
+    method: 'POST',
+    body: formData,
+    token,
+    isFormData: true,
+  })
 }

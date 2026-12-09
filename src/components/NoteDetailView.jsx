@@ -1,13 +1,15 @@
-import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Pencil, Trash2 } from 'lucide-react'
 import NoteHeroBanner from './NoteHeroBanner'
 import MarkdownRenderer from './MarkdownRenderer'
 import TableOfContents from './TableOfContents'
+import DeleteNoteDialog from './DeleteNoteDialog'
 import LoadingSpinner from './LoadingSpinner'
 import ErrorState from './ErrorState'
 import { useNotesIndex } from '../lib/hooks'
+import { useAuth } from '../lib/authContext'
 import { getEntryMeta } from '../lib/mapping'
 import { parseMarkdown } from '../lib/markdown'
 import { recordRecentEntry } from '../lib/recentEntries'
@@ -41,6 +43,8 @@ export default function NoteDetailView({
 }) {
   const navigate = useNavigate()
   const notesIndex = useNotesIndex()
+  const { isAuthenticated } = useAuth()
+  const [deleteOpen, setDeleteOpen] = useState(false)
 
   useEffect(() => {
     if (note?.id) {
@@ -88,14 +92,34 @@ export default function NoteDetailView({
           transition={{ duration: 0.45 }}
           className="min-w-0 max-w-3xl mx-auto w-full"
         >
-          <button
-            type="button"
-            onClick={() => navigate(backTo)}
-            className="flex items-center gap-2 text-xs uppercase tracking-[0.15em] text-text-muted hover:text-gold transition-colors mb-6 rounded focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-4"
-            style={{ fontFamily: 'var(--font-sans)' }}
-          >
-            <ArrowLeft size={13} /> {backLabel}
-          </button>
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => navigate(backTo)}
+              className="flex items-center gap-2 text-xs uppercase tracking-[0.15em] text-text-muted hover:text-gold transition-colors rounded focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-4"
+              style={{ fontFamily: 'var(--font-sans)' }}
+            >
+              <ArrowLeft size={13} /> {backLabel}
+            </button>
+
+            {isAuthenticated && (
+              <div className="flex items-center gap-2">
+                <Link
+                  to={`/writer/edit/${note.id}`}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 border border-gold/45 bg-surface px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-gold hover:bg-gold hover:text-void transition-colors hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold"
+                >
+                  <Pencil size={13} aria-hidden="true" /> Editar
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setDeleteOpen(true)}
+                  className="inline-flex min-h-[36px] items-center gap-1.5 border border-ember/45 bg-surface px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-ember hover:bg-ember hover:text-void transition-colors hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold"
+                >
+                  <Trash2 size={13} aria-hidden="true" /> Eliminar
+                </button>
+              </div>
+            )}
+          </div>
 
           <NoteHeroBanner
             note={note}
@@ -152,6 +176,16 @@ export default function NoteDetailView({
 
         <TableOfContents headings={headings} variant="desktop" />
       </div>
+
+      <DeleteNoteDialog
+        open={deleteOpen}
+        note={note}
+        onClose={() => setDeleteOpen(false)}
+        onDeleted={() => {
+          setDeleteOpen(false)
+          navigate(backTo, { replace: true })
+        }}
+      />
     </div>
   )
 }

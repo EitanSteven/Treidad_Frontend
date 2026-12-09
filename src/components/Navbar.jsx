@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { BookOpen, Compass, Menu, X } from 'lucide-react'
+import { BookOpen, Compass, Feather, Menu, Plus, X } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CATEGORIES } from '../lib/mapping'
+import { useAuth } from '../lib/authContext'
 import TreidadLogo from './svg/TreidadLogo'
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { isAuthenticated } = useAuth()
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/80 bg-abyss/85 backdrop-blur-md">
@@ -24,12 +26,12 @@ export default function Navbar() {
           </span>
         </NavLink>
 
-        <nav aria-label="Navegación principal" className="hidden md:flex items-center gap-2">
+        <nav aria-label="Navegación principal" className="hidden lg:flex items-center gap-1.5">
           <NavLink
             to="/"
             end
             className={({ isActive }) =>
-              `flex items-center gap-2 px-4 py-2 text-sm font-semibold tracking-wide transition-colors duration-200 hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold ${
+              `flex items-center gap-1.5 px-3 py-2 text-sm font-semibold tracking-wide transition-colors duration-200 hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold ${
                 isActive
                   ? 'bg-gold text-void'
                   : 'text-text-secondary hover:text-text-primary border border-border-light hover:border-gold/30'
@@ -46,7 +48,7 @@ export default function Navbar() {
                 key={c.key}
                 to={c.route}
                 className={({ isActive }) =>
-                  `flex items-center gap-2 px-4 py-2 text-sm font-semibold tracking-wide transition-colors duration-200 hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold ${
+                  `flex items-center gap-1.5 px-3 py-2 text-sm font-semibold tracking-wide transition-colors duration-200 hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold ${
                     isActive
                       ? 'bg-gold text-void'
                       : 'text-text-secondary hover:text-text-primary border border-border-light hover:border-gold/30'
@@ -61,7 +63,7 @@ export default function Navbar() {
           <NavLink
             to="/notes"
             className={({ isActive }) =>
-              `flex items-center gap-2 px-4 py-2 text-sm font-semibold tracking-wide transition-colors duration-200 hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold ${
+              `flex items-center gap-1.5 px-3 py-2 text-sm font-semibold tracking-wide transition-colors duration-200 hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold ${
                 isActive
                   ? 'bg-gold text-void'
                   : 'text-text-secondary hover:text-text-primary border border-border-light hover:border-gold/30'
@@ -71,6 +73,36 @@ export default function Navbar() {
             <BookOpen size={14} strokeWidth={2} />
             Notas
           </NavLink>
+          {isAuthenticated && (
+            <NavLink
+              to="/writer/new"
+              className={({ isActive }) =>
+                `flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold tracking-wide transition-colors duration-200 hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold ${
+                  isActive
+                    ? 'bg-cyan text-void'
+                    : 'border border-cyan/45 bg-cyan/10 text-cyan hover:bg-cyan hover:text-void'
+                }`
+              }
+            >
+              <Plus size={14} strokeWidth={2.4} />
+              Nueva nota
+            </NavLink>
+          )}
+          <NavLink
+            to="/login"
+            className={({ isActive }) =>
+              `flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold tracking-wide transition-colors duration-200 hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold ${
+                isActive
+                  ? 'bg-gold text-void'
+                  : isAuthenticated
+                    ? 'border border-gold/45 bg-gold/10 text-gold hover:bg-gold hover:text-void'
+                    : 'text-text-muted hover:text-gold border border-border-light hover:border-gold/30'
+              }`
+            }
+          >
+            <Feather size={14} strokeWidth={2} />
+            {isAuthenticated ? 'Escritor' : 'Acceso'}
+          </NavLink>
         </nav>
 
         <button
@@ -78,7 +110,7 @@ export default function Navbar() {
           aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav"
-          className="md:hidden text-text-secondary hover:text-gold transition-colors p-2 rounded focus-visible:outline-2 focus-visible:outline-gold"
+          className="lg:hidden text-text-secondary hover:text-gold transition-colors p-2 rounded focus-visible:outline-2 focus-visible:outline-gold"
           onClick={() => setMobileOpen(!mobileOpen)}
         >
           {mobileOpen ? <X size={22} /> : <Menu size={22} />}
@@ -94,7 +126,7 @@ export default function Navbar() {
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="md:hidden overflow-hidden border-t border-border/50 bg-abyss/95 backdrop-blur-md"
+            className="lg:hidden overflow-hidden border-t border-border/50 bg-abyss/95 backdrop-blur-md"
           >
             <div className="flex flex-col p-4 gap-2">
               <NavLink
@@ -145,6 +177,38 @@ export default function Navbar() {
               >
                 <BookOpen size={16} strokeWidth={2} />
                 Notas
+              </NavLink>
+              {isAuthenticated && (
+                <NavLink
+                  to="/writer/new"
+                  onClick={() => setMobileOpen(false)}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 px-4 py-3 text-sm font-semibold tracking-wide transition-colors hex-clip-sm ${
+                      isActive
+                        ? 'bg-cyan text-void'
+                        : 'border border-cyan/45 bg-cyan/10 text-cyan'
+                    }`
+                  }
+                >
+                  <Plus size={16} strokeWidth={2.4} />
+                  Nueva nota
+                </NavLink>
+              )}
+              <NavLink
+                to="/login"
+                onClick={() => setMobileOpen(false)}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-4 py-3 text-sm font-semibold tracking-wide transition-colors hex-clip-sm ${
+                    isActive
+                      ? 'bg-gold text-void'
+                      : isAuthenticated
+                        ? 'border border-gold/45 bg-gold/10 text-gold'
+                        : 'text-text-muted hover:text-gold border border-border-light'
+                  }`
+                }
+              >
+                <Feather size={16} strokeWidth={2} />
+                {isAuthenticated ? 'Sección de Escritor' : 'Acceso Escritor'}
               </NavLink>
             </div>
           </motion.nav>

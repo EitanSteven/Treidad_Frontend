@@ -1,15 +1,17 @@
-import { useEffect } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useParams, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Pencil, Trash2 } from 'lucide-react'
 import NoteHeroBanner from '../components/NoteHeroBanner'
 import HexCard from '../components/HexCard'
 import MarkdownRenderer from '../components/MarkdownRenderer'
 import TableOfContents from '../components/TableOfContents'
 import ArtNouveauDivider from '../components/ArtNouveauDivider'
+import DeleteNoteDialog from '../components/DeleteNoteDialog'
 import LoadingSpinner from '../components/LoadingSpinner'
 import ErrorState from '../components/ErrorState'
 import { useFetch, useNotesIndex } from '../lib/hooks'
+import { useAuth } from '../lib/authContext'
 import { fetchKingdoms, fetchKingdomResources, fetchNoteById } from '../api/notes'
 import { KINGDOM_RESOURCES, getEntryMeta } from '../lib/mapping'
 import { parseMarkdown } from '../lib/markdown'
@@ -19,6 +21,8 @@ export default function KingdomDetailPage() {
   const { slug } = useParams()
   const navigate = useNavigate()
   const notesIndex = useNotesIndex()
+  const { isAuthenticated } = useAuth()
+  const [deleteOpen, setDeleteOpen] = useState(false)
 
   const {
     data: kingdomData,
@@ -76,14 +80,34 @@ export default function KingdomDetailPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
           >
-            <button
-              type="button"
-              onClick={() => navigate('/kingdoms')}
-              className="flex items-center gap-2 text-xs uppercase tracking-[0.15em] text-text-muted hover:text-gold transition-colors mb-6 rounded focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-4"
-              style={{ fontFamily: 'var(--font-sans)' }}
-            >
-              <ArrowLeft size={13} /> Volver a Reinos
-            </button>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => navigate('/kingdoms')}
+                className="flex items-center gap-2 text-xs uppercase tracking-[0.15em] text-text-muted hover:text-gold transition-colors rounded focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-4"
+                style={{ fontFamily: 'var(--font-sans)' }}
+              >
+                <ArrowLeft size={13} /> Volver a Reinos
+              </button>
+
+              {isAuthenticated && kingdomData?.id && (
+                <div className="flex items-center gap-2">
+                  <Link
+                    to={`/writer/edit/${kingdomData.id}`}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 border border-gold/45 bg-surface px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-gold hover:bg-gold hover:text-void transition-colors hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold"
+                  >
+                    <Pencil size={13} aria-hidden="true" /> Editar
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteOpen(true)}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 border border-ember/45 bg-surface px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-ember hover:bg-ember hover:text-void transition-colors hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold"
+                  >
+                    <Trash2 size={13} aria-hidden="true" /> Eliminar
+                  </button>
+                </div>
+              )}
+            </div>
 
             {kingdomData && meta ? (
               <>
@@ -125,6 +149,16 @@ export default function KingdomDetailPage() {
 
         <TableOfContents headings={headings} variant="desktop" />
       </div>
+
+      <DeleteNoteDialog
+        open={deleteOpen}
+        note={kingdomData}
+        onClose={() => setDeleteOpen(false)}
+        onDeleted={() => {
+          setDeleteOpen(false)
+          navigate('/kingdoms', { replace: true })
+        }}
+      />
     </div>
   )
 }

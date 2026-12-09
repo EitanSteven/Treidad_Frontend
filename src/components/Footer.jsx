@@ -1,7 +1,11 @@
+import { Link } from 'react-router-dom'
 import ArtNouveauDivider from './ArtNouveauDivider'
 import TreidadLogo from './svg/TreidadLogo'
+import { useAuth } from '../lib/authContext'
 
 export default function Footer() {
+  const { isAuthenticated } = useAuth()
+
   return (
     <footer className="border-t border-border/50 mt-auto">
       <ArtNouveauDivider />
@@ -18,6 +22,14 @@ export default function Footer() {
         <p className="text-xs text-text-dim" style={{ fontFamily: 'var(--font-mono)' }}>
           Wior · Aher · Whar — Archivos del Bosque de las Deidades
         </p>
+        <div className="mt-3">
+          <Link
+            to="/login"
+            className="text-xs uppercase tracking-[0.14em] text-text-muted hover:text-gold transition-colors focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-4"
+          >
+            {isAuthenticated ? 'Panel de escritor' : 'Acceso escritor'}
+          </Link>
+        </div>
       </div>
     </footer>
   )

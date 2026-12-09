@@ -48,3 +48,14 @@ export function recordRecentEntry(note) {
 
   return updated
 }
+
+export function removeRecentEntry(noteId) {
+  if (typeof window === 'undefined' || noteId == null) return []
+  const updated = getRecentEntries().filter((item) => String(item.id) !== String(noteId))
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated))
+  } catch {
+    // Ignorar errores de almacenamiento
+  }
+  return updated
+}

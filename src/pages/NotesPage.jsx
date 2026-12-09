@@ -1,13 +1,14 @@
 import { useState, useMemo } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { BookOpen, Search, X } from 'lucide-react'
+import { BookOpen, Plus, Search, X } from 'lucide-react'
 import HexFrame from '../components/HexFrame'
 import HexCard from '../components/HexCard'
 import ArtNouveauDivider from '../components/ArtNouveauDivider'
 import LoadingSpinner from '../components/LoadingSpinner'
 import ErrorState from '../components/ErrorState'
 import { useFetch } from '../lib/hooks'
+import { useAuth } from '../lib/authContext'
 import { fetchAllNotes, fetchKingdoms } from '../api/notes'
 
 function normalize(str) {
@@ -50,6 +51,7 @@ const SUGGESTED_TAGS = [
 ]
 
 export default function NotesPage() {
+  const { isAuthenticated } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
   const [inputValue, setInputValue] = useState(() => searchParams.get('q') || '')
 
@@ -137,22 +139,33 @@ export default function NotesPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45 }}
       >
-        <div className="mt-2 mb-8 flex items-start gap-4">
-          <HexFrame color="#D4A843" Icon={BookOpen} size={64} />
-          <div>
-            <h1
-              className="text-3xl text-text-primary sm:text-4xl"
-              style={{ fontFamily: 'var(--font-cinzel)' }}
-            >
-              Notas
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-text-secondary">
-              Archivo completo del compendio. Busca por texto o filtra por etiquetas como{' '}
-              <code className="text-cyan">#Personaje</code>,{' '}
-              <code className="text-cyan">#Reino</code> o{' '}
-              <code className="text-cyan">#Acnil</code>.
-            </p>
+        <div className="mt-2 mb-8 flex flex-wrap items-start justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <HexFrame color="#D4A843" Icon={BookOpen} size={64} />
+            <div>
+              <h1
+                className="text-3xl text-text-primary sm:text-4xl"
+                style={{ fontFamily: 'var(--font-cinzel)' }}
+              >
+                Notas
+              </h1>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-text-secondary">
+                Archivo completo del compendio. Busca por texto o filtra por etiquetas como{' '}
+                <code className="text-cyan">#Personaje</code>,{' '}
+                <code className="text-cyan">#Reino</code> o{' '}
+                <code className="text-cyan">#Acnil</code>.
+              </p>
+            </div>
           </div>
+
+          {isAuthenticated && (
+            <Link
+              to="/writer/new"
+              className="inline-flex min-h-[44px] items-center gap-2 bg-gold px-4 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-void hover:brightness-110 transition-all hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2"
+            >
+              <Plus size={16} aria-hidden="true" /> Nueva nota
+            </Link>
+          )}
         </div>
       </motion.div>
 

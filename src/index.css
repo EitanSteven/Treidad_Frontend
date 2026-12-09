@@ -61,6 +61,29 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+@layer base {
+  a[href],
+  button:not(:disabled),
+  select:not(:disabled),
+  summary,
+  [role='button']:not([aria-disabled='true']),
+  [role='option']:not([aria-disabled='true']),
+  input[type='button']:not(:disabled),
+  input[type='submit']:not(:disabled),
+  input[type='reset']:not(:disabled),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  input[type='file']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
 ::selection {
   background: var(--color-gold);
   color: var(--color-void);
@@ -148,6 +171,26 @@ input[type='search']::-webkit-search-cancel-button {
   .treidad-select-fallback-icon {
     display: none;
   }
+}
+
+/* ===== NATIVE MODAL DIALOGS ===== */
+
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--color-text-primary);
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(6, 10, 18, 0.8);
+  backdrop-filter: blur(6px);
 }
 
 /* ===== SCROLLBAR ===== */
