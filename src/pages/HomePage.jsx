@@ -107,7 +107,7 @@ export default function HomePage() {
             <strong className="text-aher font-semibold">Aher</strong> y{' '}
             <strong className="text-whar font-semibold">Whar</strong> — bajo el   pulso de los{' '}
             <strong className="text-white font-semibold">Los Fragmentos Blancos</strong> 
-          que sostienen sus reinos, sus linajes y sus artes mágicas.
+           que sostienen sus reinos, sus linajes y sus artes mágicas.
         </p>
         <div className="relative mt-10 flex items-center justify-center py-4">
           <TreidadLogo size={148} variant="idle" />
