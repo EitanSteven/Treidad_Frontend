@@ -150,7 +150,7 @@ export default function NotesPage() {
                 Notas
               </h1>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-text-secondary">
-                Archivo completo del compendio. Busca por texto o filtra por etiquetas como{' '}
+                Archivo completo del archivo. Busca por texto o filtra por etiquetas como{' '}
                 <code className="text-cyan">#Personaje</code>,{' '}
                 <code className="text-cyan">#Reino</code> o{' '}
                 <code className="text-cyan">#Acnil</code>.

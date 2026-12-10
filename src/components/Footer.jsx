@@ -16,7 +16,7 @@ export default function Footer() {
             className="text-xs font-semibold uppercase tracking-[0.2em] text-text-muted"
             style={{ fontFamily: 'var(--font-sans)' }}
           >
-            Compendio de Treidad
+            Archivo de Treidad
           </span>
         </div>
         <p className="text-xs text-text-dim" style={{ fontFamily: 'var(--font-mono)' }}>

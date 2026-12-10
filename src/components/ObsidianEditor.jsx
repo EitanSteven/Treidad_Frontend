@@ -566,7 +566,7 @@ export default function ObsidianEditor({
                     }
                   }
                 }}
-                placeholder="Escribe tu nota en Markdown... Usa [[ para enlazar notas del compendio o arrastra imágenes aquí."
+                placeholder="Escribe tu nota en Markdown... Usa [[ para enlazar notas del archivo o arrastra imágenes aquí."
                 className="flex-1 w-full resize-y bg-transparent p-5 font-mono text-sm leading-relaxed text-text-primary placeholder:text-text-muted focus:outline-none min-h-[440px]"
               />
 
@@ -611,7 +611,7 @@ export default function ObsidianEditor({
                     })
                   ) : (
                     <div className="px-3 py-3 text-xs text-text-muted">
-                      Sin coincidencias en el compendio.
+                      Sin coincidencias en el archivo.
                     </div>
                   )}
                 </div>

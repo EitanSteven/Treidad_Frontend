@@ -62,7 +62,7 @@ export default function LoginPage() {
             </h1>
             <p className="mt-2 text-sm leading-relaxed text-text-secondary">
               {isAuthenticated
-                ? 'Tu sesión está activa. Ya puedes crear, editar o eliminar entradas en todo el compendio.'
+                ? 'Tu sesión está activa. Ya puedes crear, editar o eliminar entradas en todo el archivo.'
                 : 'Inicia sesión con tu cuenta autorizada para crear nuevas notas, editar entradas y gestionar imágenes.'}
             </p>
           </div>

@@ -1,6 +1,6 @@
 # Frontend Treidad Wiki
 
-Interfaz de lectura para el compendio de **Treidad** (React 19 + Vite + Tailwind CSS v4).
+Interfaz de lectura para el archivo de **Treidad** (React 19 + Vite + Tailwind CSS v4).
 
 - **Producción (GitHub Pages):** `https://eitansteven.github.io/Treidad_Frontend/`
 - **Backend (Render):** `https://api-wiki-treidad.onrender.com`

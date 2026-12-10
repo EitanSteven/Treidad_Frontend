@@ -103,10 +103,10 @@ export default function HomePage() {
           style={{ fontFamily: 'var(--font-sans)' }}
         >
           Un mundo moldeado por tres continentes —{' '}
-          <strong className="text-wior font-semibold">Wior</strong>,{' '}
-          <strong className="text-aher font-semibold">Aher</strong> y{' '}
-          <strong className="text-whar font-semibold">Whar</strong> — bajo el pulso de los{' '}
-          <strong className="text-white font-semibold">Los Fragmentos Blancos</strong> y los
+            <strong className="text-wior font-semibold">Wior</strong>,{' '}
+            <strong className="text-aher font-semibold">Aher</strong> y{' '}
+            <strong className="text-whar font-semibold">Whar</strong> — bajo el   pulso de los{' '}
+            <strong className="text-white font-semibold">Los Fragmentos Blancos</strong> 
           que sostienen sus reinos, sus linajes y sus artes mágicas.
         </p>
         <div className="relative mt-10 flex items-center justify-center py-4">
