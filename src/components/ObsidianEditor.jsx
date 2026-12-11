@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Bold,
   Code,
@@ -55,8 +55,10 @@ export default function ObsidianEditor({
   notesIndex = [],
   onSaveShortcut,
 }) {
+  const editorRootRef = useRef(null)
   const textareaRef = useRef(null)
   const previewRef = useRef(null)
+  const selectionRef = useRef({ start: 0, end: 0 })
   const { token, logout } = useAuth()
 
   const [viewMode, setViewMode] = useState('split')
@@ -101,6 +103,71 @@ export default function ObsidianEditor({
       })
       .slice(0, 8)
   }, [notesIndex, wikilinkCtx])
+
+  useEffect(() => {
+    if (!isFullscreen) return undefined
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const handleEscape = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      if (imageModalOpen || wikilinkCtx) return
+      if (document.querySelector('dialog[open]')) return
+      e.preventDefault()
+      setIsFullscreen(false)
+    }
+
+    window.addEventListener('keydown', handleEscape)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', handleEscape)
+    }
+  }, [imageModalOpen, isFullscreen, wikilinkCtx])
+
+  useEffect(() => {
+    const handleTabToggle = (e) => {
+      if (e.key !== 'Tab' || e.defaultPrevented) return
+      if (e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return
+      if (imageModalOpen || document.querySelector('dialog[open]')) return
+      if (wikilinkCtx && wikilinkMatches.length > 0) return
+
+      const active = document.activeElement
+      const insideEditor = Boolean(editorRootRef.current?.contains(active))
+      const inDetachedPreview =
+        viewMode === 'preview' && (!active || active === document.body)
+
+      if (!isFullscreen && !insideEditor && !inDetachedPreview) return
+
+      e.preventDefault()
+      if (viewMode === 'preview') {
+        setViewMode('edit')
+        requestAnimationFrame(() => {
+          const el = textareaRef.current
+          if (!el) return
+          el.focus()
+          const { start, end } = selectionRef.current
+          const maxLen = el.value.length
+          el.setSelectionRange(Math.min(start, maxLen), Math.min(end, maxLen))
+        })
+      } else {
+        const el = textareaRef.current
+        if (el) {
+          selectionRef.current = {
+            start: el.selectionStart ?? 0,
+            end: el.selectionEnd ?? 0,
+          }
+        }
+        setWikilinkCtx(null)
+        setViewMode('preview')
+        requestAnimationFrame(() => {
+          previewRef.current?.focus({ preventScroll: true })
+        })
+      }
+    }
+
+    window.addEventListener('keydown', handleTabToggle)
+    return () => window.removeEventListener('keydown', handleTabToggle)
+  }, [imageModalOpen, isFullscreen, viewMode, wikilinkCtx, wikilinkMatches.length])
 
   const updateTextareaAndCursor = useCallback(
     (nextValue, selStart, selEnd = selStart) => {
@@ -293,7 +360,13 @@ export default function ObsidianEditor({
     }
 
     if (e.key === 'Escape') {
+      if (wikilinkCtx) {
+        e.preventDefault()
+        setWikilinkCtx(null)
+        return
+      }
       if (isFullscreen) {
+        e.preventDefault()
         setIsFullscreen(false)
       } else {
         e.currentTarget.blur()
@@ -384,7 +457,7 @@ export default function ObsidianEditor({
     : 'relative flex flex-col border border-gold/30 bg-deep/90 hex-clip-lg overflow-hidden'
 
   return (
-    <div className={wrapperClass}>
+    <div ref={editorRootRef} className={wrapperClass}>
       {/* Barra superior estilo Obsidian */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface/90 px-3 py-2.5">
         <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Formato Markdown">
@@ -567,7 +640,8 @@ export default function ObsidianEditor({
                   }
                 }}
                 placeholder="Escribe tu nota en Markdown... Usa [[ para enlazar notas del archivo o arrastra imágenes aquí."
-                className="flex-1 w-full resize-y bg-transparent p-5 font-mono text-sm leading-relaxed text-text-primary placeholder:text-text-muted focus:outline-none min-h-[440px]"
+                style={{ paddingInline: 'max(1.25rem, calc((100% - var(--lore-text-width, 42rem)) / 2))' }}
+                className="flex-1 w-full resize-y bg-transparent py-5 font-mono text-sm leading-relaxed text-text-primary placeholder:text-text-muted focus:outline-none min-h-[440px]"
               />
 
               {/* Popover de autocompletado [[Wikilink]] */}
@@ -575,7 +649,7 @@ export default function ObsidianEditor({
                 <div
                   role="listbox"
                   aria-label="Sugerencias de notas para wikilink"
-                  className="absolute bottom-12 left-4 right-4 z-20 max-h-60 overflow-y-auto border border-gold/45 bg-surface shadow-2xl"
+                  className="absolute bottom-12 left-4 right-4 z-20 mx-auto max-w-[var(--lore-text-width,42rem)] max-h-60 overflow-y-auto border border-gold/45 bg-surface shadow-2xl"
                 >
                   <div className="flex items-center justify-between border-b border-border px-3 py-1.5 text-[11px] font-mono text-gold">
                     <span>Enlazar nota [[{wikilinkCtx.query}]]</span>
@@ -622,15 +696,20 @@ export default function ObsidianEditor({
           {viewMode !== 'edit' && (
             <div
               ref={previewRef}
-              className="overflow-y-auto bg-abyss/30 p-5 sm:p-6 min-h-[440px] max-h-[75vh]"
+              tabIndex={-1}
+              className={`overflow-y-auto bg-abyss/30 p-5 sm:p-6 min-h-[440px] focus:outline-none focus-visible:outline-2 focus-visible:outline-gold focus-visible:-outline-offset-2 ${
+                isFullscreen ? 'h-full' : 'max-h-[75vh]'
+              }`}
             >
-              {value.trim() ? (
-                <MarkdownRenderer html={html} />
-              ) : (
-                <p className="text-sm italic text-text-muted">
-                  La vista previa aparecerá aquí a medida que escribas...
-                </p>
-              )}
+              <div className="mx-auto w-full max-w-[var(--lore-text-width,42rem)]">
+                {value.trim() ? (
+                  <MarkdownRenderer html={html} />
+                ) : (
+                  <p className="text-sm italic text-text-muted">
+                    La vista previa aparecerá aquí a medida que escribas...
+                  </p>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -646,7 +725,7 @@ export default function ObsidianEditor({
           {uploadingDrop && <span className="text-gold">Subiendo imagen...</span>}
         </div>
         <span className="hidden sm:inline">
-          Ctrl+S guardar · [[ wikilink · Arrastra o pega imágenes
+          Tab alternar vista · Esc salir pantalla completa · Ctrl+S guardar · [[ wikilink
         </span>
       </div>
 

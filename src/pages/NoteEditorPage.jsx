@@ -311,7 +311,7 @@ function NoteEditorWorkspace({ id, isEditMode, fetchedNote, notesIndex }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             {publishedRoute && (
-              <Link to={publishedRoute} className={SECONDARY_ACTION_BTN}>
+              <Link target='_blank' to={publishedRoute} className={SECONDARY_ACTION_BTN}>
                 <ExternalLink size={14} aria-hidden="true" /> Ver publicada
               </Link>
             )}

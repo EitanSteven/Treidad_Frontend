@@ -429,8 +429,12 @@ dialog::backdrop {
 
 /* ===== LORE CONTENT (markdown) ===== */
 
+:root {
+  --lore-text-width: 42rem;
+}
+
 .lore-content {
-  max-width: 72ch;
+  max-width: var(--lore-text-width);
 }
 
 .lore-content h1,
