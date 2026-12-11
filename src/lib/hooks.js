@@ -4,12 +4,8 @@ import { fetchAllNotes } from '../api/notes'
 
 const MAX_WAKEUP_ATTEMPTS = 3
 const WAKEUP_WAIT_SECONDS = 30
-const LOADER_CYCLE_MS = 3400
 
-// Registra las secciones ya cargadas en la sesión actual para poder saltar la espera en visitas posteriores
-const loadedSections = new Set()
-
-export function useFetch(fetchFn, deps = [], { minLoader = true } = {}) {
+export function useFetch(fetchFn, deps = []) {
   const { pathname } = useLocation()
   const depsKey = JSON.stringify(deps)
   const fetchRef = useRef(fetchFn)
@@ -32,30 +28,15 @@ export function useFetch(fetchFn, deps = [], { minLoader = true } = {}) {
     let cancelled = false
     let timerId = null
     let tickId = null
-    let minCycleTimer = null
     const currentKey = `${pathname}::${depsKey}::${manualTrigger}`
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-    const shouldPlayFullLoader = minLoader && !loadedSections.has(pathname) && !prefersReduced
-    const minWaitPromise = shouldPlayFullLoader
-      ? new Promise((resolve) => {
-          minCycleTimer = setTimeout(resolve, LOADER_CYCLE_MS)
-        })
-      : Promise.resolve()
 
     const runAttempt = (attemptNum) => {
       if (cancelled) return
 
-      const fetchPromise = fetchRef.current()
-      const awaited = attemptNum === 1 ? Promise.all([fetchPromise, minWaitPromise]) : fetchPromise
-
-      awaited
-        .then((result) => {
-          const data = attemptNum === 1 ? result[0] : result
+      fetchRef
+        .current()
+        .then((data) => {
           if (!cancelled) {
-            if (minLoader) loadedSections.add(pathname)
             setState({
               key: currentKey,
               data,
@@ -131,9 +112,8 @@ export function useFetch(fetchFn, deps = [], { minLoader = true } = {}) {
       cancelled = true
       if (timerId) clearTimeout(timerId)
       if (tickId) clearInterval(tickId)
-      if (minCycleTimer) clearTimeout(minCycleTimer)
     }
-  }, [pathname, depsKey, manualTrigger, minLoader])
+  }, [pathname, depsKey, manualTrigger])
 
   const currentKey = `${pathname}::${depsKey}::${manualTrigger}`
   const loading = state.key !== currentKey

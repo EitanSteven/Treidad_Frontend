@@ -99,9 +99,7 @@ export default function NoteEditorPage() {
   const notesIndex = useNotesIndex()
 
   const { data: fetchedNote, loading, error, wakingUp, attempt, maxAttempts, countdown, retry } =
-    useFetch(() => (isEditMode ? fetchNoteById(id) : Promise.resolve(null)), [id, isEditMode], {
-      minLoader: false,
-    })
+    useFetch(() => (isEditMode ? fetchNoteById(id) : Promise.resolve(null)), [id, isEditMode])
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />

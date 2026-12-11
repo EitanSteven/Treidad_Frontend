@@ -166,8 +166,7 @@ export default function KingdomDetailPage() {
 function ResourceSection({ slug, kingdomId, resource }) {
   const { data: items, loading } = useFetch(
     () => fetchKingdomResources(slug, resource.key),
-    [slug, resource.key],
-    { minLoader: false }
+    [slug, resource.key]
   )
 
   const filtered = (items || []).filter((item) => item.id !== kingdomId)
