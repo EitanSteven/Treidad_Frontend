@@ -641,7 +641,7 @@ export default function ObsidianEditor({
                 }}
                 placeholder="Escribe tu nota en Markdown... Usa [[ para enlazar notas del archivo o arrastra imágenes aquí."
                 style={{ paddingInline: 'max(1.25rem, calc((100% - var(--lore-text-width, 42rem)) / 2))' }}
-                className="flex-1 w-full resize-y bg-transparent py-5 font-mono text-sm leading-relaxed text-text-primary placeholder:text-text-muted focus:outline-none min-h-[440px]"
+                className="flex-1 w-full resize-y bg-transparent py-5 font-sans font-medium text-[1.02rem] leading-[1.85] tracking-[0.024em] text-text-primary placeholder:text-text-muted focus:outline-none min-h-[440px]"
               />
 
               {/* Popover de autocompletado [[Wikilink]] */}
