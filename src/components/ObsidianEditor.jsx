@@ -453,13 +453,17 @@ export default function ObsidianEditor({
   }
 
   const wrapperClass = isFullscreen
-    ? 'fixed inset-0 z-50 flex flex-col bg-abyss'
+    ? 'fixed inset-0 z-50 m-0 h-dvh w-screen flex flex-col bg-abyss'
     : 'relative flex flex-col border border-gold/30 bg-deep/90 hex-clip-lg overflow-hidden'
 
   return (
-    <div ref={editorRootRef} className={wrapperClass}>
+    <div
+      ref={editorRootRef}
+      className={wrapperClass}
+      style={isFullscreen ? { margin: 0 } : undefined}
+    >
       {/* Barra superior estilo Obsidian */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface/90 px-3 py-2.5">
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface/90 px-3 py-2.5">
         <div className="flex flex-wrap items-center gap-1" role="toolbar" aria-label="Formato Markdown">
           <ToolbarBtn title="Encabezado 1" onClick={() => prefixCurrentLine('# ')}>
             <Heading1 size={16} />
@@ -608,7 +612,9 @@ export default function ObsidianEditor({
 
         <div
           className={`grid flex-1 min-h-0 ${
-            viewMode === 'split' ? 'lg:grid-cols-2' : 'grid-cols-1'
+            viewMode === 'split'
+              ? 'lg:grid-cols-2 lg:grid-rows-[minmax(0,1fr)]'
+              : 'grid-cols-1 grid-rows-[minmax(0,1fr)]'
           }`}
         >
           {viewMode !== 'preview' && (
@@ -641,7 +647,9 @@ export default function ObsidianEditor({
                 }}
                 placeholder="Escribe tu nota en Markdown... Usa [[ para enlazar notas del archivo o arrastra imágenes aquí."
                 style={{ paddingInline: 'max(1.25rem, calc((100% - var(--lore-text-width, 42rem)) / 2))' }}
-                className="flex-1 w-full resize-y bg-transparent py-5 font-sans font-medium text-[1.02rem] leading-[1.85] tracking-[0.024em] text-text-primary placeholder:text-text-muted focus:outline-none min-h-[440px]"
+                className={`flex-1 w-full bg-transparent py-5 font-sans font-medium text-[1.02rem] leading-[1.85] tracking-[0.024em] text-text-primary placeholder:text-text-muted focus:outline-none ${
+                  isFullscreen ? 'min-h-0 resize-none' : 'min-h-[440px] resize-y'
+                }`}
               />
 
               {/* Popover de autocompletado [[Wikilink]] */}
@@ -697,8 +705,8 @@ export default function ObsidianEditor({
             <div
               ref={previewRef}
               tabIndex={-1}
-              className={`overflow-y-auto bg-abyss/30 p-5 sm:p-6 min-h-[440px] focus:outline-none focus-visible:outline-2 focus-visible:outline-gold focus-visible:-outline-offset-2 ${
-                isFullscreen ? 'h-full' : 'max-h-[75vh]'
+              className={`overflow-y-auto bg-abyss/30 p-5 sm:p-6 focus:outline-none focus-visible:outline-2 focus-visible:outline-gold focus-visible:-outline-offset-2 ${
+                isFullscreen ? 'h-full min-h-0' : 'min-h-[440px] max-h-[75vh]'
               }`}
             >
               <div className="mx-auto w-full max-w-[var(--lore-text-width,42rem)]">
@@ -716,7 +724,7 @@ export default function ObsidianEditor({
       </div>
 
       {/* Barra de estado inferior estilo Obsidian */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/90 px-4 py-2 text-[11px] font-mono text-text-muted">
+      <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface/90 px-4 py-2 text-[11px] font-mono text-text-muted">
         <div className="flex flex-wrap items-center gap-3">
           <span>{stats.words} palabras</span>
           <span>{stats.chars} caracteres</span>
