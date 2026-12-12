@@ -72,7 +72,7 @@ export default function NoteDetailView({
   }
 
   const { color, Icon, categoryLabel } = getEntryMeta(note)
-  const { html, headings } = parseMarkdown(note.content_md, notesIndex, {
+  const { html, headings, segments } = parseMarkdown(note.content_md, notesIndex, {
     note,
     skipHeroCover: Boolean(note.cover_image),
   })
@@ -136,7 +136,7 @@ export default function NoteDetailView({
           <TableOfContents headings={headings} variant="mobile" />
 
           <div className="mt-4">
-            <MarkdownRenderer html={html} />
+            <MarkdownRenderer html={html} segments={segments} />
           </div>
 
           {extraImages.length > 0 && (

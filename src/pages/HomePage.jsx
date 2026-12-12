@@ -31,7 +31,9 @@ export default function HomePage() {
   )
 
   const recentEntries = useMemo(() => {
-    const rawNotes = (data?.notes || []).filter((n) => n.categoria !== 'test')
+    const rawNotes = (data?.notes || []).filter(
+      (n) => n.categoria !== 'test' && n.categoria !== 'map' && n.categoria !== 'map-config'
+    )
     const notesById = new Map(rawNotes.map((n) => [String(n.id), n]))
     const coverById = new Map((data?.kingdoms || []).map((k) => [String(k.id), k.cover_image]))
 
@@ -62,7 +64,9 @@ export default function HomePage() {
   }
   if (error) return <ErrorState error={error} onRetry={retry} />
 
-  const notes = (data?.notes || []).filter((n) => n.categoria !== 'test')
+  const notes = (data?.notes || []).filter(
+    (n) => n.categoria !== 'test' && n.categoria !== 'map' && n.categoria !== 'map-config'
+  )
 
   const kingdomNotes = notes.filter((n) => n.categoria === 'reino')
   const characterNotes = notes.filter(

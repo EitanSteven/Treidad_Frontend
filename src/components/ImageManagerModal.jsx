@@ -8,10 +8,11 @@ import {
   Image as ImageIcon,
   Link as LinkIcon,
   RefreshCw,
+  Trash2,
   Upload,
   X,
 } from 'lucide-react'
-import { fetchImages, uploadImage } from '../api/notes'
+import { deleteImage, fetchImages, uploadImage } from '../api/notes'
 import { useAuth } from '../lib/authContext'
 
 function buildMarkdownSnippet(file) {
@@ -59,6 +60,8 @@ export default function ImageManagerModal({
   const [copiedNotice, setCopiedNotice] = useState('')
   const [loading, setLoading] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const [confirmDeletePath, setConfirmDeletePath] = useState(null)
+  const [deletingPath, setDeletingPath] = useState(null)
   const [dragOver, setDragOver] = useState(false)
   const [error, setError] = useState('')
   const [uploadFolder, setUploadFolder] = useState(defaultFolder || 'general')
@@ -129,6 +132,8 @@ export default function ImageManagerModal({
       setFolder(initialBrowseFolder)
       setUploadFolder(defaultFolder || 'general')
       setSelectedFile(null)
+      setConfirmDeletePath(null)
+      setDeletingPath(null)
       setCopiedNotice('')
       dialog.showModal()
       loadFolder(initialBrowseFolder)
@@ -199,8 +204,33 @@ export default function ImageManagerModal({
   const handleFolderOpen = (nextFolder) => {
     setFolder(nextFolder)
     setSelectedFile(null)
+    setConfirmDeletePath(null)
     if (nextFolder) setUploadFolder(nextFolder)
     loadFolder(nextFolder)
+  }
+
+  const handleDeleteFile = async (file) => {
+    if (!file?.path || !token || deletingPath) return
+    setDeletingPath(file.path)
+    setError('')
+    try {
+      await deleteImage(file.path, token)
+      setFiles((prev) => prev.filter((item) => item.path !== file.path))
+      if (selectedFile?.path === file.path) {
+        setSelectedFile(null)
+      }
+      setConfirmDeletePath(null)
+      showCopyFeedback(`Imagen eliminada: ${file.name}`)
+    } catch (err) {
+      if (err?.status === 401) {
+        logout()
+        setError('Tu sesión expiró. Vuelve a iniciar sesión.')
+      } else {
+        setError(err?.message || 'No se pudo eliminar la imagen.')
+      }
+    } finally {
+      setDeletingPath(null)
+    }
   }
 
   const handleUploadFiles = async (fileList) => {
@@ -430,6 +460,8 @@ export default function ImageManagerModal({
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {files.map((file) => {
                 const isSelected = selectedFile?.path === file.path
+                const isConfirmingDelete = confirmDeletePath === file.path
+                const isDeleting = deletingPath === file.path
                 return (
                   <div
                     key={file.path}
@@ -439,37 +471,87 @@ export default function ImageManagerModal({
                         : 'border-border-light bg-abyss/80 hover:border-gold/45'
                     }`}
                   >
-                    <button
-                      type="button"
-                      onClick={() => setSelectedFile(file)}
-                      aria-pressed={isSelected}
-                      className="flex flex-1 flex-col text-left focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-inset"
-                    >
-                      <div className="relative h-36 w-full bg-surface overflow-hidden">
-                        <img
-                          src={file.url}
-                          alt={file.name}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                        {isSelected && (
-                          <span className="absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center bg-gold text-void">
-                            <Check size={14} aria-hidden="true" />
-                          </span>
-                        )}
-                      </div>
-                      <div className="p-3 pb-2">
-                        <p
-                          className="truncate text-xs font-mono text-text-primary"
-                          title={file.path}
+                    <div className="relative flex flex-1 flex-col">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedFile(file)}
+                        aria-pressed={isSelected}
+                        className="flex flex-1 flex-col text-left focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-inset"
+                      >
+                        <div className="relative h-36 w-full bg-surface overflow-hidden">
+                          <img
+                            src={file.url}
+                            alt={file.name}
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                          {isSelected && (
+                            <span className="absolute left-2 top-2 inline-flex h-6 w-6 items-center justify-center bg-gold text-void">
+                              <Check size={14} aria-hidden="true" />
+                            </span>
+                          )}
+                        </div>
+                        <div className="p-3 pb-2">
+                          <p
+                            className="truncate text-xs font-mono text-text-primary"
+                            title={file.path}
+                          >
+                            {file.name}
+                          </p>
+                          <p className="truncate text-[11px] font-mono text-text-muted">
+                            {file.path}
+                          </p>
+                        </div>
+                      </button>
+
+                      {/* Botón eliminar sobre la imagen */}
+                      {!isConfirmingDelete && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setConfirmDeletePath(file.path)
+                          }}
+                          aria-label={`Eliminar imagen ${file.name}`}
+                          title="Eliminar imagen"
+                          className="absolute right-2 top-2 z-10 inline-flex h-7 w-7 items-center justify-center border border-ember/55 bg-void/85 text-ember backdrop-blur-sm transition-colors hover:bg-ember hover:text-void focus-visible:outline-2 focus-visible:outline-gold"
                         >
-                          {file.name}
-                        </p>
-                        <p className="truncate text-[11px] font-mono text-text-muted">
-                          {file.path}
-                        </p>
-                      </div>
-                    </button>
+                          <Trash2 size={13} aria-hidden="true" />
+                        </button>
+                      )}
+
+                      {/* Confirmación inline sobre la miniatura */}
+                      {isConfirmingDelete && (
+                        <div
+                          role="alertdialog"
+                          aria-label={`Confirmar eliminación de ${file.name}`}
+                          className="absolute inset-x-0 top-0 z-20 flex h-36 flex-col items-center justify-center gap-2.5 bg-void/90 p-3 text-center backdrop-blur-sm"
+                        >
+                          <p className="text-xs font-semibold text-text-primary">
+                            ¿Eliminar <span className="text-ember">{file.name}</span>?
+                          </p>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={isDeleting}
+                              onClick={() => handleDeleteFile(file)}
+                              className="inline-flex items-center gap-1 border border-ember bg-ember px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-void hover:brightness-110 disabled:opacity-60"
+                            >
+                              <Trash2 size={11} aria-hidden="true" />
+                              {isDeleting ? 'Borrando...' : 'Eliminar'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isDeleting}
+                              onClick={() => setConfirmDeletePath(null)}
+                              className="border border-border-light bg-surface px-2.5 py-1 text-[11px] font-semibold text-text-secondary hover:text-text-primary disabled:opacity-60"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                     <div className="px-3 pb-3">
                       {/* Acciones directas según modo */}
                       {mode === 'markdown' ? (

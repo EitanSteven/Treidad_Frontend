@@ -50,16 +50,18 @@ const CATEGORY_META = {
   lugar: { color: '#4FE3D4', icon: Compass, label: 'Lugares' },
   escena: { color: '#9B6BFF', icon: Eye, label: 'Escenas' },
   treidad: { color: '#F0D78C', icon: Star, label: 'Treidad' },
+  map: { color: '#4FE3D4', icon: Map, label: 'Territorio' },
 }
 
 function extractBaseCategory(categoria) {
   if (!categoria) return 'reino'
   if (categoria === 'treidad-personaje') return 'personaje'
+  if (categoria === 'map-config') return 'map'
   return categoria.split('-')[0]
 }
 
 function extractKingdomSlug(categoria) {
-  if (!categoria || categoria === 'treidad-personaje') return null
+  if (!categoria || categoria === 'treidad-personaje' || categoria === 'map-config') return null
   const parts = categoria.split('-')
   return parts.length > 1 ? parts[1] : null
 }

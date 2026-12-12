@@ -62,12 +62,12 @@ export default function KingdomDetailPage() {
   if (error) return <ErrorState error={error} onRetry={retry} />
 
   const meta = kingdomData ? getEntryMeta(kingdomData) : null
-  const { html: loreHtml, headings } = kingdomData?.content_md
+  const { html: loreHtml, headings, segments: loreSegments } = kingdomData?.content_md
     ? parseMarkdown(kingdomData.content_md, notesIndex, {
         note: kingdomData,
         skipHeroCover: Boolean(kingdomData.cover_image),
       })
-    : { html: '', headings: [] }
+    : { html: '', headings: [], segments: [] }
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 pb-24 pt-14">
@@ -127,7 +127,7 @@ export default function KingdomDetailPage() {
                     />
                     <TableOfContents headings={headings} variant="mobile" />
                     <div className="mt-4">
-                      <MarkdownRenderer html={loreHtml} />
+                      <MarkdownRenderer html={loreHtml} segments={loreSegments} />
                     </div>
                   </>
                 )}

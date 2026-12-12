@@ -63,7 +63,9 @@ export default function NotesPage() {
   )
 
   const notesWithCovers = useMemo(() => {
-    const notes = data?.notes || []
+    const notes = (data?.notes || []).filter(
+      (n) => n.categoria !== 'test' && n.categoria !== 'map' && n.categoria !== 'map-config'
+    )
     const coverById = new Map((data?.kingdoms || []).map((k) => [k.id, k.cover_image]))
     return notes.map((note) => ({
       ...note,

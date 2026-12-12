@@ -30,7 +30,14 @@ export function getRecentEntries() {
 
 export function recordRecentEntry(note) {
   if (typeof window === 'undefined') return []
-  if (!note || note.id == null || !note.title || note.categoria === 'test') {
+  if (
+    !note ||
+    note.id == null ||
+    !note.title ||
+    note.categoria === 'test' ||
+    note.categoria === 'map' ||
+    note.categoria === 'map-config'
+  ) {
     return getRecentEntries()
   }
 

@@ -130,3 +130,10 @@ export function uploadImage({ file, folder }, token) {
     isFormData: true,
   })
 }
+
+export function deleteImage(path, token) {
+  return request(`/images?path=${encodeURIComponent(path)}`, {
+    method: 'DELETE',
+    token,
+  })
+}

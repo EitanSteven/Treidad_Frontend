@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { BookOpen, Eye, EyeOff, Feather, LogIn, LogOut, Plus, ShieldCheck } from 'lucide-react'
+import { BookOpen, Eye, EyeOff, Feather, Globe, LogIn, LogOut, Plus, ShieldCheck } from 'lucide-react'
 import HexFrame from '../components/HexFrame'
 import ArtNouveauDivider from '../components/ArtNouveauDivider'
 import { useAuth } from '../lib/authContext'
@@ -97,7 +97,7 @@ export default function LoginPage() {
             </button>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
             <Link
               to="/writer/new"
               className="flex items-center justify-center gap-2.5 bg-gold px-5 py-3.5 text-xs font-bold uppercase tracking-[0.15em] text-void hover:brightness-110 transition-all hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2"
@@ -109,6 +109,12 @@ export default function LoginPage() {
               className="flex items-center justify-center gap-2.5 border border-gold/40 bg-surface px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-gold hover:bg-elevated transition-colors hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2"
             >
               <BookOpen size={16} aria-hidden="true" /> Explorar notas para editar
+            </Link>
+            <Link
+              to="/maps"
+              className="flex items-center justify-center gap-2.5 border border-cyan/45 bg-cyan/10 px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.15em] text-cyan hover:bg-cyan hover:text-void transition-colors hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2"
+            >
+              <Globe size={16} aria-hidden="true" /> Estudio de Mapas
             </Link>
           </div>
         </div>

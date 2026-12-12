@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#0A1322"/>
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E2A3A" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="800" fill="url(#grid)"/>
+  <!-- Río / Canal central -->
+  <path d="M 0 540 C 260 510, 460 630, 740 470 C 920 370, 1060 400, 1200 320 L 1200 390 C 1060 465, 930 440, 765 535 C 470 705, 260 580, 0 605 Z" fill="#13324A" stroke="#4FE3D4" stroke-opacity="0.35" stroke-width="2"/>
+  <!-- Muralla exterior hexagonal de ciudad ejemplo -->
+  <polygon points="600,90 940,220 980,530 620,695 250,560 220,240" fill="#111C2E" stroke="#D4A843" stroke-width="4"/>
+  <!-- Ciudadela interior -->
+  <polygon points="600,220 755,310 735,465 595,525 450,455 465,305" fill="#18273E" stroke="#F0D78C" stroke-width="2.5"/>
+  <!-- Avenidas radiales -->
+  <line x1="600" y1="90" x2="600" y2="220" stroke="#8B7234" stroke-width="3"/>
+  <line x1="940" y1="220" x2="755" y2="310" stroke="#8B7234" stroke-width="3"/>
+  <line x1="220" y1="240" x2="465" y2="305" stroke="#8B7234" stroke-width="3"/>
+  <line x1="620" y1="695" x2="595" y2="525" stroke="#8B7234" stroke-width="3"/>
+  <circle cx="600" cy="375" r="38" fill="#1D2F4B" stroke="#4FE3D4" stroke-width="2.5"/>
+  <text x="600" y="381" text-anchor="middle" fill="#F0D78C" font-family="serif" font-size="16" letter-spacing="3">NÚCLEO</text>
+  <text x="600" y="54" text-anchor="middle" fill="#9FB2C7" font-family="monospace" font-size="18" letter-spacing="4">PLANO 2D DE EJEMPLO — CIUDADELA</text>
+</svg>

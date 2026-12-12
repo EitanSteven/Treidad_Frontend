@@ -5,6 +5,7 @@ import {
   Columns2,
   Eye,
   FileText,
+  Globe,
   Heading1,
   Heading2,
   Heading3,
@@ -13,6 +14,7 @@ import {
   Link2,
   List,
   ListOrdered,
+  Map as MapIcon,
   Maximize2,
   Minimize2,
   Minus,
@@ -25,6 +27,7 @@ import ImageManagerModal from './ImageManagerModal'
 import { parseMarkdown } from '../lib/markdown'
 import { uploadImage } from '../api/notes'
 import { useAuth } from '../lib/authContext'
+import { useAtlas } from '../lib/atlasContext'
 
 const VIEW_MODES = [
   { id: 'split', label: 'Dividido', Icon: Columns2 },
@@ -60,17 +63,19 @@ export default function ObsidianEditor({
   const previewRef = useRef(null)
   const selectionRef = useRef({ start: 0, end: 0 })
   const { token, logout } = useAuth()
+  const { maps, ensureLoaded } = useAtlas()
 
   const [viewMode, setViewMode] = useState('split')
   const [showOutline, setShowOutline] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [imageModalOpen, setImageModalOpen] = useState(false)
+  const [mapMenuOpen, setMapMenuOpen] = useState(false)
   const [wikilinkCtx, setWikilinkCtx] = useState(null)
   const [wikilinkIndex, setWikilinkIndex] = useState(0)
   const [uploadingDrop, setUploadingDrop] = useState(false)
   const [uploadError, setUploadError] = useState('')
 
-  const { html, headings } = useMemo(
+  const { html, headings, segments } = useMemo(
     () =>
       parseMarkdown(value, notesIndex, {
         note,
@@ -92,7 +97,13 @@ export default function ObsidianEditor({
     if (!wikilinkCtx) return []
     const q = wikilinkCtx.query.trim().toLowerCase()
     return (notesIndex || [])
-      .filter((n) => n?.title && n.categoria !== 'test')
+      .filter(
+        (n) =>
+          n?.title &&
+          n.categoria !== 'test' &&
+          n.categoria !== 'map' &&
+          n.categoria !== 'map-config'
+      )
       .filter((n) => {
         if (!q) return true
         return (
@@ -524,6 +535,77 @@ export default function ObsidianEditor({
           >
             <ImageIcon size={15} />
           </ToolbarBtn>
+          <div className="relative">
+            <ToolbarBtn
+              title="Incrustar mapa interactivo [map2d] / [map3d]"
+              active={mapMenuOpen}
+              onClick={() => {
+                ensureLoaded()
+                setMapMenuOpen((v) => !v)
+              }}
+              label="Mapa"
+            >
+              <MapIcon size={15} />
+            </ToolbarBtn>
+
+            {mapMenuOpen && (
+              <div className="absolute left-0 top-full z-30 mt-1.5 w-72 border border-gold/40 bg-deep p-2 shadow-2xl hex-clip-sm">
+                <div className="mb-1.5 flex items-center justify-between border-b border-border px-1.5 pb-1 text-[11px] font-mono text-gold">
+                  <span>Insertar mapa en nota</span>
+                  <button
+                    type="button"
+                    onClick={() => setMapMenuOpen(false)}
+                    className="text-text-muted hover:text-ember"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <div className="max-h-56 space-y-1.5 overflow-y-auto pr-0.5">
+                  {maps.map((m) => {
+                    const isGlobe = (m.mapType || 'globe-3d') === 'globe-3d'
+                    const tag = isGlobe ? 'map3d' : 'map2d'
+                    return (
+                      <div
+                        key={m.slug}
+                        className="space-y-1 border border-border bg-abyss/80 p-2 text-xs"
+                      >
+                        <div className="flex items-center gap-1.5 font-semibold text-text-primary">
+                          {isGlobe ? (
+                            <Globe size={12} className="text-cyan shrink-0" />
+                          ) : (
+                            <MapIcon size={12} className="text-gold shrink-0" />
+                          )}
+                          <span className="truncate">{m.title}</span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              insertBlock(`\n[${tag}](${m.slug})\n`)
+                              setMapMenuOpen(false)
+                            }}
+                            className="border border-border-light bg-surface px-2 py-0.5 text-cyan hover:border-gold hover:text-gold"
+                          >
+                            Con fondo
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              insertBlock(`\n[${tag}](${m.slug}|nobg)\n`)
+                              setMapMenuOpen(false)
+                            }}
+                            className="border border-border-light bg-surface px-2 py-0.5 text-gold-light hover:border-cyan hover:text-cyan"
+                          >
+                            Sin fondo (|nobg)
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -711,7 +793,7 @@ export default function ObsidianEditor({
             >
               <div className="mx-auto w-full max-w-[var(--lore-text-width,42rem)]">
                 {value.trim() ? (
-                  <MarkdownRenderer html={html} />
+                  <MarkdownRenderer html={html} segments={segments} />
                 ) : (
                   <p className="text-sm italic text-text-muted">
                     La vista previa aparecerá aquí a medida que escribas...

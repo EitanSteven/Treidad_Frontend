@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { BookOpen, Compass, Feather, Menu, Plus, X } from 'lucide-react'
+import { BookOpen, Compass, Feather, Globe, Menu, Plus, X } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CATEGORIES } from '../lib/mapping'
 import { useAuth } from '../lib/authContext'
@@ -74,19 +74,34 @@ export default function Navbar() {
             Notas
           </NavLink>
           {isAuthenticated && (
-            <NavLink
-              to="/writer/new"
-              className={({ isActive }) =>
-                `flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold tracking-wide transition-colors duration-200 hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold ${
-                  isActive
-                    ? 'bg-cyan text-void'
-                    : 'border border-cyan/45 bg-cyan/10 text-cyan hover:bg-cyan hover:text-void'
-                }`
-              }
-            >
-              <Plus size={14} strokeWidth={2.4} />
-              Nueva nota
-            </NavLink>
+            <>
+              <NavLink
+                to="/maps"
+                className={({ isActive }) =>
+                  `flex items-center gap-1.5 px-3 py-2 text-sm font-semibold tracking-wide transition-colors duration-200 hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold ${
+                    isActive
+                      ? 'bg-gold text-void'
+                      : 'text-text-secondary hover:text-text-primary border border-border-light hover:border-gold/30'
+                  }`
+                }
+              >
+                <Globe size={14} strokeWidth={2} />
+                Mapas
+              </NavLink>
+              <NavLink
+                to="/writer/new"
+                className={({ isActive }) =>
+                  `flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold tracking-wide transition-colors duration-200 hex-clip-sm focus-visible:outline-2 focus-visible:outline-gold ${
+                    isActive
+                      ? 'bg-cyan text-void'
+                      : 'border border-cyan/45 bg-cyan/10 text-cyan hover:bg-cyan hover:text-void'
+                  }`
+                }
+              >
+                <Plus size={14} strokeWidth={2.4} />
+                Nueva nota
+              </NavLink>
+            </>
           )}
           <NavLink
             to="/login"
@@ -179,20 +194,36 @@ export default function Navbar() {
                 Notas
               </NavLink>
               {isAuthenticated && (
-                <NavLink
-                  to="/writer/new"
-                  onClick={() => setMobileOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-4 py-3 text-sm font-semibold tracking-wide transition-colors hex-clip-sm ${
-                      isActive
-                        ? 'bg-cyan text-void'
-                        : 'border border-cyan/45 bg-cyan/10 text-cyan'
-                    }`
-                  }
-                >
-                  <Plus size={16} strokeWidth={2.4} />
-                  Nueva nota
-                </NavLink>
+                <>
+                  <NavLink
+                    to="/maps"
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-4 py-3 text-sm font-semibold tracking-wide transition-colors hex-clip-sm ${
+                        isActive
+                          ? 'bg-gold text-void'
+                          : 'text-text-secondary hover:text-text-primary border border-border-light'
+                      }`
+                    }
+                  >
+                    <Globe size={16} strokeWidth={2} />
+                    Mapas
+                  </NavLink>
+                  <NavLink
+                    to="/writer/new"
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-4 py-3 text-sm font-semibold tracking-wide transition-colors hex-clip-sm ${
+                        isActive
+                          ? 'bg-cyan text-void'
+                          : 'border border-cyan/45 bg-cyan/10 text-cyan'
+                      }`
+                    }
+                  >
+                    <Plus size={16} strokeWidth={2.4} />
+                    Nueva nota
+                  </NavLink>
+                </>
               )}
               <NavLink
                 to="/login"

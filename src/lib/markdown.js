@@ -141,29 +141,44 @@ function buildFigureHtml(url, alt, width) {
 }
 
 export function parseMarkdown(md, notesIndex = [], options = {}) {
-  if (!md) return { html: '', headings: [] }
+  if (!md) return { html: '', headings: [], segments: [] }
 
   const { note = null, skipHeroCover = false } = options
   const heroFilename = skipHeroCover ? extractFilename(note?.cover_image) : ''
 
   const lines = md.split('\n')
   let html = ''
+  let segmentHtml = ''
+  const segments = []
   let inList = null
   let para = []
   let isFirstContentLine = true
   const headings = []
   const slugCounts = new Map()
 
+  const appendHtml = (chunk) => {
+    if (!chunk) return
+    html += chunk
+    segmentHtml += chunk
+  }
+
+  const flushSegment = () => {
+    if (segmentHtml) {
+      segments.push({ type: 'html', html: segmentHtml })
+      segmentHtml = ''
+    }
+  }
+
   const flushPara = () => {
     if (para.length) {
-      html += `<p>${formatInline(para.join(' '), notesIndex)}</p>`
+      appendHtml(`<p>${formatInline(para.join(' '), notesIndex)}</p>`)
       para = []
     }
   }
 
   const closeList = () => {
     if (inList) {
-      html += `</${inList}>`
+      appendHtml(`</${inList}>`)
       inList = null
     }
   }
@@ -177,6 +192,28 @@ export function parseMarkdown(md, notesIndex = [], options = {}) {
       continue
     }
 
+    const mapEmbedMatch = line.match(/^!?\[(map2d|map3d|globe)\]\(([^)]+)\)$/i)
+    if (mapEmbedMatch) {
+      flushPara()
+      closeList()
+      flushSegment()
+      const rawTag = mapEmbedMatch[1].toLowerCase()
+      const rawArg = mapEmbedMatch[2].trim()
+      const [targetPart, ...flags] = rawArg.split('|').map((s) => s.trim())
+      const hasNoBg = flags.some((f) => {
+        const low = f.toLowerCase()
+        return low === 'nobg' || low === 'bg=false' || low === 'background=false'
+      })
+      segments.push({
+        type: 'map-embed',
+        mode: rawTag === 'map2d' ? '2d' : '3d',
+        target: targetPart,
+        showBackground: !hasNoBg,
+      })
+      isFirstContentLine = false
+      continue
+    }
+
     const mdImgMatch = line.match(/^!\[([^\]]*)\]\(([^)]+)\)$/)
     if (mdImgMatch) {
       flushPara()
@@ -187,7 +224,7 @@ export function parseMarkdown(md, notesIndex = [], options = {}) {
         continue
       }
       isFirstContentLine = false
-      html += buildFigureHtml(url.trim(), alt)
+      appendHtml(buildFigureHtml(url.trim(), alt))
       continue
     }
 
@@ -205,7 +242,7 @@ export function parseMarkdown(md, notesIndex = [], options = {}) {
           isFirstContentLine = false
           continue
         }
-        html += buildFigureHtml(resolved.url, resolved.alt, resolved.width)
+        appendHtml(buildFigureHtml(resolved.url, resolved.alt, resolved.width))
       }
       isFirstContentLine = false
       continue
@@ -226,40 +263,40 @@ export function parseMarkdown(md, notesIndex = [], options = {}) {
       const id = count === 1 ? baseSlug : `${baseSlug}-${count}`
 
       headings.push({ id, level, text: label })
-      html += `<h${level} id="${escapeHtml(id)}">${formatInline(rawTitle, notesIndex)}</h${level}>`
+      appendHtml(`<h${level} id="${escapeHtml(id)}">${formatInline(rawTitle, notesIndex)}</h${level}>`)
       continue
     }
 
     if (line.startsWith('> ')) {
       flushPara()
       closeList()
-      html += `<blockquote>${formatInline(line.slice(2), notesIndex)}</blockquote>`
+      appendHtml(`<blockquote>${formatInline(line.slice(2), notesIndex)}</blockquote>`)
       continue
     }
     if (line === '---') {
       flushPara()
       closeList()
-      html += '<hr/>'
+      appendHtml('<hr/>')
       continue
     }
     if (/^[-*]\s+/.test(line)) {
       flushPara()
       if (inList !== 'ul') {
         closeList()
-        html += '<ul>'
+        appendHtml('<ul>')
         inList = 'ul'
       }
-      html += `<li>${formatInline(line.replace(/^[-*]\s+/, ''), notesIndex)}</li>`
+      appendHtml(`<li>${formatInline(line.replace(/^[-*]\s+/, ''), notesIndex)}</li>`)
       continue
     }
     if (/^\d+\.\s+/.test(line)) {
       flushPara()
       if (inList !== 'ol') {
         closeList()
-        html += '<ol>'
+        appendHtml('<ol>')
         inList = 'ol'
       }
-      html += `<li>${formatInline(line.replace(/^\d+\.\s+/, ''), notesIndex)}</li>`
+      appendHtml(`<li>${formatInline(line.replace(/^\d+\.\s+/, ''), notesIndex)}</li>`)
       continue
     }
 
@@ -268,7 +305,8 @@ export function parseMarkdown(md, notesIndex = [], options = {}) {
 
   flushPara()
   closeList()
-  return { html, headings }
+  flushSegment()
+  return { html, headings, segments }
 }
 
 export function mdToHtml(md, notesIndex = [], options = {}) {
