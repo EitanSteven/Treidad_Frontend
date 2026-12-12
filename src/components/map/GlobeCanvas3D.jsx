@@ -181,6 +181,8 @@ function GlobeMesh({
   territories,
   showTerritories,
   showLabels,
+  showAtmosphere = true,
+  showBalances = true,
   hoveredId,
   selectedId,
   autoRotate,
@@ -198,6 +200,7 @@ function GlobeMesh({
   onPlaceFixedBalance,
   labelRefs,
   onImageAspectChange,
+  onMapTextureReady,
   onHoverTerritory,
   onSelectTerritory,
 }) {
@@ -205,6 +208,8 @@ function GlobeMesh({
   const matRef = useRef(null)
   const pointerDownPos = useRef(null)
   const brushingRef = useRef(false)
+  const readyCbRef = useRef(onMapTextureReady)
+  readyCbRef.current = onMapTextureReady
   const [mapTexture, setMapTexture] = useState(null)
   const [imageAspect, setImageAspect] = useState(1.6)
 
@@ -233,9 +238,11 @@ function GlobeMesh({
   useEffect(() => {
     if (!config.mapImageUrl) {
       setMapTexture(null)
+      readyCbRef.current?.(true)
       return undefined
     }
     let cancelled = false
+    readyCbRef.current?.(false)
     const loader = new THREE.TextureLoader()
     loader.setCrossOrigin('anonymous')
     loader.load(
@@ -258,10 +265,14 @@ function GlobeMesh({
           prev?.dispose?.()
           return tex
         })
+        readyCbRef.current?.(true)
       },
       undefined,
       () => {
-        if (!cancelled) setMapTexture(null)
+        if (!cancelled) {
+          setMapTexture(null)
+          readyCbRef.current?.(true)
+        }
       }
     )
     return () => {
@@ -470,28 +481,31 @@ function GlobeMesh({
       </mesh>
 
       {/* Multi-layer Stationary 3D Atmosphere Heat Shells locked to planet rotation */}
-      {orderedAtmoLayers.map((layer, idx) => (
-        <AtmosphereShell3D
-          key={layer.id}
-          layer={layer}
-          canvas={atmosphereCanvasesRef?.current?.[layer.id]}
-          atmosphereVersion={atmosphereVersion}
-          renderOrder={2 + idx}
-        />
-      ))}
+      {showAtmosphere &&
+        orderedAtmoLayers.map((layer, idx) => (
+          <AtmosphereShell3D
+            key={layer.id}
+            layer={layer}
+            canvas={atmosphereCanvasesRef?.current?.[layer.id]}
+            atmosphereVersion={atmosphereVersion}
+            renderOrder={2 + idx}
+          />
+        ))}
 
       {/* Balances: Fixed + Occasional Swirling Breaches & Inverted Gravity Funnels */}
-      <BalancesLayer3D
-        fixedBalances={config.balances?.fixed || []}
-        occasionalBreaches={occasionalBreaches}
-        showZoneOverlay={
-          Boolean(config.balances?.occasional?.showZoneOverlay) ||
-          interactionMode === 'breach-add' ||
-          interactionMode === 'breach-erase'
-        }
-        breachZoneCanvasRef={breachZoneCanvasRef}
-        breachZoneVersion={breachZoneVersion}
-      />
+      {showBalances && (
+        <BalancesLayer3D
+          fixedBalances={config.balances?.fixed || []}
+          occasionalBreaches={occasionalBreaches}
+          showZoneOverlay={
+            Boolean(config.balances?.occasional?.showZoneOverlay) ||
+            interactionMode === 'breach-add' ||
+            interactionMode === 'breach-erase'
+          }
+          breachZoneCanvasRef={breachZoneCanvasRef}
+          breachZoneVersion={breachZoneVersion}
+        />
+      )}
 
       {/* Outer atmospheric glow ring */}
       <mesh scale={1.035} raycast={() => null}>
@@ -523,6 +537,8 @@ export default function GlobeCanvas3D({
   showBackground = true,
   showTerritories = true,
   showLabels = true,
+  showAtmosphere = true,
+  showBalances = true,
   hoveredId,
   selectedId,
   autoRotate = false,
@@ -539,6 +555,7 @@ export default function GlobeCanvas3D({
   occasionalBreaches,
   onPlaceFixedBalance,
   onImageAspectChange,
+  onMapTextureReady,
   onHoverTerritory,
   onSelectTerritory,
 }) {
@@ -581,6 +598,8 @@ export default function GlobeCanvas3D({
           territories={territories}
           showTerritories={showTerritories}
           showLabels={showLabels}
+          showAtmosphere={showAtmosphere}
+          showBalances={showBalances}
           hoveredId={hoveredId}
           selectedId={selectedId}
           autoRotate={autoRotate}
@@ -598,6 +617,7 @@ export default function GlobeCanvas3D({
           onPlaceFixedBalance={onPlaceFixedBalance}
           labelRefs={labelRefs}
           onImageAspectChange={onImageAspectChange}
+          onMapTextureReady={onMapTextureReady}
           onHoverTerritory={onHoverTerritory}
           onSelectTerritory={onSelectTerritory}
         />

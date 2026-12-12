@@ -76,6 +76,8 @@ export default function FlatMap2D({
   territories,
   showTerritories,
   showLabels,
+  showAtmosphere = true,
+  showBalances = true,
   selectedId,
   hoveredId,
   interactionMode = 'navigate',
@@ -92,6 +94,7 @@ export default function FlatMap2D({
   onPlaceFixedBalance,
   requestedTool = null,
   onRequestedToolHandled,
+  onMapTextureReady,
   onHoverTerritory,
   onSelectTerritory,
   onUpdateTerritoryPolygons,
@@ -101,6 +104,8 @@ export default function FlatMap2D({
   const samplerCtxRef = useRef(null)
   const heatPreviewRef = useRef(null)
   const dragStateRef = useRef(null)
+  const readyCbRef = useRef(onMapTextureReady)
+  readyCbRef.current = onMapTextureReady
 
   const [imgSize, setImgSize] = useState({ width: 1600, height: 1000 })
   const [view, setView] = useState({ scale: 1, x: 0, y: 0 })
@@ -196,11 +201,12 @@ export default function FlatMap2D({
 
     const atmoSrc = atmosphereCanvasesRef?.current?.[activeAtmosphereLayerId]
     const zoneSrc = breachZoneCanvasRef?.current
-    const showAtmo = Boolean(activeLayer?.enabled && atmoSrc)
+    const showAtmo = Boolean(showAtmosphere && activeLayer?.enabled && atmoSrc)
     const showZone = Boolean(
-      (config.balances?.occasional?.showZoneOverlay ||
-        interactionMode === 'breach-add' ||
-        interactionMode === 'breach-erase') &&
+      showBalances &&
+        (config.balances?.occasional?.showZoneOverlay ||
+          interactionMode === 'breach-add' ||
+          interactionMode === 'breach-erase') &&
         zoneSrc
     )
 
@@ -273,6 +279,8 @@ export default function FlatMap2D({
     config.balances?.occasional?.showZoneOverlay,
     interactionMode,
     lutInfo,
+    showAtmosphere,
+    showBalances,
   ])
 
   const selectedTerritory = useMemo(
@@ -305,8 +313,12 @@ export default function FlatMap2D({
 
   // Load source image into hidden canvas for eyedropper pixel sampling
   useEffect(() => {
-    if (!config.mapImageUrl) return
+    if (!config.mapImageUrl) {
+      readyCbRef.current?.(true)
+      return undefined
+    }
     let cancelled = false
+    readyCbRef.current?.(false)
     const img = new Image()
     img.crossOrigin = 'anonymous'
     img.onload = () => {
@@ -323,7 +335,11 @@ export default function FlatMap2D({
       samplerCanvasRef.current = c
       samplerCtxRef.current = ctx
       setEyedropperInfo({ hex: null, error: '' })
+      readyCbRef.current?.(true)
       requestAnimationFrame(() => fitToScreen(w, h))
+    }
+    img.onerror = () => {
+      if (!cancelled) readyCbRef.current?.(true)
     }
     img.src = config.mapImageUrl
     return () => {
@@ -1039,6 +1055,7 @@ export default function FlatMap2D({
             {/* Fixed Balances Markers on 2D Map (3D Globe Editor only) */}
             {!exclusive2D &&
               editorMode &&
+              showBalances &&
               (config.balances?.fixed || []).map((b) => {
               const norm = lonLatToNormal(b.lon, b.lat)
               const res = spherePointToImageUV(norm, fullConfig)

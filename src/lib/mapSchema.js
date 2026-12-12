@@ -309,6 +309,33 @@ export function parseMapConfigNote(note) {
   }
 }
 
+export function parseMapEmbedFlags(flags = []) {
+  let showBackground = true
+  let showBalances = true
+  let showAtmosphere = true
+
+  for (const raw of flags) {
+    const low = String(raw || '').trim().toLowerCase()
+    if (!low) continue
+    if (low === 'nobg' || low === 'bg=false' || low === 'background=false') {
+      showBackground = false
+    } else if (low === 'nobalances' || low === 'nobrechas' || low === 'balances=false' || low === 'brechas=false') {
+      showBalances = false
+    } else if (
+      low === 'noatmo' ||
+      low === 'noatmosphere' ||
+      low === 'noatmosfera' ||
+      low === 'atmo=false' ||
+      low === 'atmosphere=false' ||
+      low === 'atmosfera=false'
+    ) {
+      showAtmosphere = false
+    }
+  }
+
+  return { showBackground, showBalances, showAtmosphere }
+}
+
 export function parseMarkdownMapBlocks(md) {
   if (!md || typeof md !== 'string') return []
   const lines = md.split('\n')
@@ -329,15 +356,12 @@ export function parseMarkdownMapBlocks(md) {
       const rawTag = match[1].toLowerCase()
       const rawArg = match[2].trim()
       const [targetPart, ...flags] = rawArg.split('|').map((s) => s.trim())
-      const hasNoBg = flags.some((f) => {
-        const low = f.toLowerCase()
-        return low === 'nobg' || low === 'bg=false' || low === 'background=false'
-      })
+      const parsedFlags = parseMapEmbedFlags(flags)
       blocks.push({
         type: 'map-embed',
         mode: rawTag === 'map2d' ? '2d' : '3d',
         target: targetPart,
-        showBackground: !hasNoBg,
+        ...parsedFlags,
       })
       continue
     }

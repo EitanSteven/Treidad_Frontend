@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import GlobeCanvas3D from './GlobeCanvas3D'
 import FlatMap2D from './FlatMap2D'
 import TerritoryHoverCard from './TerritoryHoverCard'
+import MapSkeletonLoader from './MapSkeletonLoader'
 import { hydrateCanvasFromDataUrl, seedInitialAtmosphere } from '../../math/atmosphere'
 import {
   collectPaintedZoneCells,
@@ -13,13 +14,16 @@ import { getRouteForEntry } from '../../lib/mapping'
 
 /**
  * Reusable read-only interactive map viewer for both 3D Globes and 2D Flat Maps.
- * `showBackground` is strictly controlled by parent prop (never exposed as a user toggle).
+ * Visibility props (`showBackground`, `showBalances`, `showAtmosphere`) are strictly controlled
+ * by the parent/embed tag and never exposed as user toggles.
  */
 export default function TreidadMapViewer({
   mapConfig,
   territories = [],
   forceMode = null, // optional override: '2d' | '3d'
   showBackground = true,
+  showBalances = true,
+  showAtmosphere = true,
   showTerritories = true,
   showLabels = true,
   autoRotate = false,
@@ -36,15 +40,27 @@ export default function TreidadMapViewer({
   const [selectedId, setSelectedId] = useState(null)
   const [internalAtmoVersion, setInternalAtmoVersion] = useState(0)
   const [internalZoneVersion, setInternalZoneVersion] = useState(0)
+  const [textureReady, setTextureReady] = useState(false)
 
   const resolvedMode =
     forceMode === '2d' || mapConfig?.mapType === 'flat-2d' ? '2d' : '3d'
+
+  useEffect(() => {
+    setTextureReady(!mapConfig?.mapImageUrl)
+  }, [mapConfig?.mapImageUrl, resolvedMode])
 
   const fallbackAtmoRef = useRef({})
   const fallbackZoneRef = useRef(null)
 
   useEffect(() => {
-    if (resolvedMode !== '3d' || externalAtmoRef || typeof document === 'undefined') return
+    if (
+      resolvedMode !== '3d' ||
+      !showAtmosphere ||
+      externalAtmoRef ||
+      typeof document === 'undefined'
+    ) {
+      return
+    }
     const nextStore = {}
     for (const layer of mapConfig?.atmosphereLayers || []) {
       const c = document.createElement('canvas')
@@ -67,10 +83,18 @@ export default function TreidadMapViewer({
     mapConfig?.isPersisted,
     mapConfig?.slug,
     resolvedMode,
+    showAtmosphere,
   ])
 
   useEffect(() => {
-    if (resolvedMode !== '3d' || externalZoneRef || typeof document === 'undefined') return
+    if (
+      resolvedMode !== '3d' ||
+      !showBalances ||
+      externalZoneRef ||
+      typeof document === 'undefined'
+    ) {
+      return
+    }
     const zc = document.createElement('canvas')
     zc.width = 512
     zc.height = 256
@@ -88,11 +112,15 @@ export default function TreidadMapViewer({
     mapConfig?.isPersisted,
     mapConfig?.slug,
     resolvedMode,
+    showBalances,
   ])
 
   const [internalBreaches, setInternalBreaches] = useState([])
   useEffect(() => {
-    if (resolvedMode !== '3d' || externalBreaches) return undefined
+    if (resolvedMode !== '3d' || !showBalances || externalBreaches) {
+      setInternalBreaches([])
+      return undefined
+    }
     const occ = mapConfig?.balances?.occasional
     const zoneCanvas = fallbackZoneRef.current
     if (!occ?.enabled || !zoneCanvas) {
@@ -135,14 +163,28 @@ export default function TreidadMapViewer({
       window.clearInterval(spawnTimer)
       window.clearInterval(lifeTimer)
     }
-  }, [externalBreaches, internalZoneVersion, mapConfig?.balances?.occasional, resolvedMode])
+  }, [
+    externalBreaches,
+    internalZoneVersion,
+    mapConfig?.balances?.occasional,
+    resolvedMode,
+    showBalances,
+  ])
 
   const filteredTerritories = useMemo(() => {
     if (!mapConfig?.slug) return territories
     return territories.filter((t) => (t.mapSlug || 'mapa-treidad') === mapConfig.slug)
   }, [mapConfig?.slug, territories])
 
-  if (!mapConfig) return null
+  if (!mapConfig) {
+    return (
+      <MapSkeletonLoader
+        mode={forceMode === '2d' ? '2d' : '3d'}
+        showBackground={showBackground}
+        className={className}
+      />
+    )
+  }
 
   const activeLayerId = mapConfig.atmosphereLayers?.[0]?.id || null
 
@@ -172,6 +214,8 @@ export default function TreidadMapViewer({
           config={mapConfig}
           territories={filteredTerritories}
           showBackground={showBackground}
+          showAtmosphere={showAtmosphere}
+          showBalances={showBalances}
           showTerritories={showTerritories}
           showLabels={showLabels}
           hoveredId={hoverState.territory?.id || null}
@@ -184,6 +228,7 @@ export default function TreidadMapViewer({
           breachZoneCanvasRef={externalZoneRef || fallbackZoneRef}
           breachZoneVersion={externalZoneRef ? breachZoneVersion : internalZoneVersion}
           occasionalBreaches={externalBreaches || internalBreaches}
+          onMapTextureReady={setTextureReady}
           onHoverTerritory={(territory, pos) => setHoverState({ territory, pos })}
           onSelectTerritory={handleTerritoryClick}
         />
@@ -193,14 +238,28 @@ export default function TreidadMapViewer({
           exclusive2D={mapConfig.mapType === 'flat-2d'}
           editorMode={false}
           showBackground={showBackground}
+          showAtmosphere={showAtmosphere}
+          showBalances={showBalances}
           territories={filteredTerritories}
           showTerritories={showTerritories}
           showLabels={showLabels}
           hoveredId={hoverState.territory?.id || null}
           selectedId={selectedId}
+          onMapTextureReady={setTextureReady}
           onHoverTerritory={(territory, pos) => setHoverState({ territory, pos })}
           onSelectTerritory={handleTerritoryClick}
         />
+      )}
+
+      {!textureReady && (
+        <div className="pointer-events-none absolute inset-0 z-20">
+          <MapSkeletonLoader
+            mode={resolvedMode}
+            showBackground={showBackground}
+            label={`Cargando ${mapConfig.title || 'mapa'}...`}
+            className="h-full w-full"
+          />
+        </div>
       )}
 
       <TerritoryHoverCard territory={hoverState.territory} position={hoverState.pos} />

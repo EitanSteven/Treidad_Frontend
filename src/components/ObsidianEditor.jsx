@@ -70,6 +70,11 @@ export default function ObsidianEditor({
   const [isFullscreen, setIsFullscreen] = useState(false)
   const [imageModalOpen, setImageModalOpen] = useState(false)
   const [mapMenuOpen, setMapMenuOpen] = useState(false)
+  const [embedFlags, setEmbedFlags] = useState({
+    background: true,
+    atmosphere: true,
+    balances: true,
+  })
   const [wikilinkCtx, setWikilinkCtx] = useState(null)
   const [wikilinkIndex, setWikilinkIndex] = useState(0)
   const [uploadingDrop, setUploadingDrop] = useState(false)
@@ -549,8 +554,8 @@ export default function ObsidianEditor({
             </ToolbarBtn>
 
             {mapMenuOpen && (
-              <div className="absolute left-0 top-full z-30 mt-1.5 w-72 border border-gold/40 bg-deep p-2 shadow-2xl hex-clip-sm">
-                <div className="mb-1.5 flex items-center justify-between border-b border-border px-1.5 pb-1 text-[11px] font-mono text-gold">
+              <div className="absolute left-0 top-full z-30 mt-1.5 w-80 border border-gold/40 bg-deep p-2.5 shadow-2xl hex-clip-sm space-y-2">
+                <div className="flex items-center justify-between border-b border-border px-1 pb-1.5 text-[11px] font-mono text-gold">
                   <span>Insertar mapa en nota</span>
                   <button
                     type="button"
@@ -560,16 +565,59 @@ export default function ObsidianEditor({
                     ✕
                   </button>
                 </div>
+
+                {/* Opciones visibles para la etiqueta */}
+                <div className="flex flex-wrap items-center gap-2 border border-border bg-abyss/80 px-2 py-1.5 text-[11px]">
+                  <label className="inline-flex items-center gap-1 text-text-secondary">
+                    <input
+                      type="checkbox"
+                      checked={embedFlags.background}
+                      onChange={(e) =>
+                        setEmbedFlags((prev) => ({ ...prev, background: e.target.checked }))
+                      }
+                      className="accent-[#4FE3D4]"
+                    />
+                    Fondo
+                  </label>
+                  <label className="inline-flex items-center gap-1 text-text-secondary">
+                    <input
+                      type="checkbox"
+                      checked={embedFlags.atmosphere}
+                      onChange={(e) =>
+                        setEmbedFlags((prev) => ({ ...prev, atmosphere: e.target.checked }))
+                      }
+                      className="accent-[#FF7A45]"
+                    />
+                    Atmósfera
+                  </label>
+                  <label className="inline-flex items-center gap-1 text-text-secondary">
+                    <input
+                      type="checkbox"
+                      checked={embedFlags.balances}
+                      onChange={(e) =>
+                        setEmbedFlags((prev) => ({ ...prev, balances: e.target.checked }))
+                      }
+                      className="accent-[#9B6BFF]"
+                    />
+                    Brechas
+                  </label>
+                </div>
+
                 <div className="max-h-56 space-y-1.5 overflow-y-auto pr-0.5">
                   {maps.map((m) => {
                     const isGlobe = (m.mapType || 'globe-3d') === 'globe-3d'
                     const tag = isGlobe ? 'map3d' : 'map2d'
+                    const modifiers = []
+                    if (!embedFlags.background) modifiers.push('nobg')
+                    if (isGlobe && !embedFlags.atmosphere) modifiers.push('noatmo')
+                    if (isGlobe && !embedFlags.balances) modifiers.push('nobrechas')
+                    const snippet = `[${tag}](${m.slug}${modifiers.length ? `|${modifiers.join('|')}` : ''})`
                     return (
                       <div
                         key={m.slug}
-                        className="space-y-1 border border-border bg-abyss/80 p-2 text-xs"
+                        className="flex items-center justify-between gap-2 border border-border bg-abyss/80 p-2 text-xs"
                       >
-                        <div className="flex items-center gap-1.5 font-semibold text-text-primary">
+                        <div className="min-w-0 flex items-center gap-1.5 font-semibold text-text-primary">
                           {isGlobe ? (
                             <Globe size={12} className="text-cyan shrink-0" />
                           ) : (
@@ -577,28 +625,17 @@ export default function ObsidianEditor({
                           )}
                           <span className="truncate">{m.title}</span>
                         </div>
-                        <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              insertBlock(`\n[${tag}](${m.slug})\n`)
-                              setMapMenuOpen(false)
-                            }}
-                            className="border border-border-light bg-surface px-2 py-0.5 text-cyan hover:border-gold hover:text-gold"
-                          >
-                            Con fondo
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              insertBlock(`\n[${tag}](${m.slug}|nobg)\n`)
-                              setMapMenuOpen(false)
-                            }}
-                            className="border border-border-light bg-surface px-2 py-0.5 text-gold-light hover:border-cyan hover:text-cyan"
-                          >
-                            Sin fondo (|nobg)
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            insertBlock(`\n${snippet}\n`)
+                            setMapMenuOpen(false)
+                          }}
+                          className="shrink-0 border border-border-light bg-surface px-2 py-1 font-mono text-[10px] text-cyan hover:border-gold hover:text-gold"
+                          title={snippet}
+                        >
+                          Insertar
+                        </button>
                       </div>
                     )
                   })}

@@ -4,6 +4,7 @@ import { MapPin } from 'lucide-react'
 import { safeSetHTML } from '../lib/sanitize'
 import { useAtlas } from '../lib/atlasContext'
 import { resolveMapFromTarget } from '../lib/mapSchema'
+import MapSkeletonLoader from './map/MapSkeletonLoader'
 
 const LazyTreidadMapViewer = lazy(() => import('./map/TreidadMapViewer'))
 
@@ -38,22 +39,35 @@ function SanitizedHtmlBlock({ html, tag: Tag = 'div' }) {
   return <Tag ref={containerRef} />
 }
 
-function EmbeddedMapSegment({ mode, target, showBackground }) {
-  const { maps, territories, loading, loaded, ensureLoaded } = useAtlas()
+function EmbeddedMapSegment({
+  mode,
+  target,
+  showBackground = true,
+  showBalances = true,
+  showAtmosphere = true,
+}) {
+  const { maps, territories, loaded, error, ensureLoaded } = useAtlas()
 
   useEffect(() => {
     ensureLoaded()
   }, [ensureLoaded])
 
-  const targetMap = resolveMapFromTarget(target, maps)
-
-  if (!loaded && loading && !targetMap) {
+  // Wait for Atlas data fetch to finish before resolving, so DB config/layers/territories
+  // don't flash as the local fallback template before real data arrives.
+  if (!loaded && !error) {
     return (
-      <div className="my-6 flex h-[380px] items-center justify-center border border-border bg-deep/50 text-xs font-mono text-text-muted hex-clip">
-        Cargando mapa &quot;{target}&quot;...
+      <div className="my-6">
+        <MapSkeletonLoader
+          mode={mode}
+          showBackground={showBackground}
+          label={`Obteniendo datos de "${target}"...`}
+          className="h-[420px] sm:h-[470px] w-full"
+        />
       </div>
     )
   }
+
+  const targetMap = resolveMapFromTarget(target, maps)
 
   if (!targetMap) {
     return (
@@ -68,9 +82,12 @@ function EmbeddedMapSegment({ mode, target, showBackground }) {
     <div className="my-6">
       <Suspense
         fallback={
-          <div className="flex h-[420px] items-center justify-center border border-border bg-deep/50 text-xs font-mono text-text-muted hex-clip">
-            Inicializando visor cartográfico...
-          </div>
+          <MapSkeletonLoader
+            mode={mode}
+            showBackground={showBackground}
+            label="Inicializando visor cartográfico..."
+            className="h-[420px] sm:h-[470px] w-full"
+          />
         }
       >
         <LazyTreidadMapViewer
@@ -78,6 +95,8 @@ function EmbeddedMapSegment({ mode, target, showBackground }) {
           territories={territories}
           forceMode={mode}
           showBackground={showBackground}
+          showBalances={showBalances}
+          showAtmosphere={showAtmosphere}
           className="h-[420px] sm:h-[470px] w-full"
         />
       </Suspense>
@@ -117,7 +136,9 @@ export default function MarkdownRenderer({ html, segments = null }) {
             key={`${seg.target}-${idx}`}
             mode={seg.mode}
             target={seg.target}
-            showBackground={seg.showBackground}
+            showBackground={seg.showBackground ?? true}
+            showBalances={seg.showBalances ?? true}
+            showAtmosphere={seg.showAtmosphere ?? true}
           />
         ) : (
           <SanitizedHtmlBlock key={`html-${idx}`} html={seg.html} />
