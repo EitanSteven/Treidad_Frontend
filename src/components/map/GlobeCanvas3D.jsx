@@ -310,6 +310,7 @@ function GlobeMesh({
       uEdgeFeather: { value: 0.04 },
       uFillColor: { value: new THREE.Color('#5B9882') },
       uAtmosphereColor: { value: new THREE.Color('#4FE3D4') },
+      uAtmosphereGlow: { value: 1 },
       uGraticuleOpacity: { value: 0.14 },
       uSunDir: { value: new THREE.Vector3(3, 2, 4).normalize() },
     }),
@@ -347,8 +348,9 @@ function GlobeMesh({
     mat.uniforms.uAtmosphereColor.value.set(
       config.globeStyle?.atmosphereColor || '#4FE3D4'
     )
+    mat.uniforms.uAtmosphereGlow.value = showAtmosphere ? 1 : 0
     mat.uniforms.uGraticuleOpacity.value = config.globeStyle?.graticuleOpacity ?? 0.14
-  }, [config, imageAspect, mapTexture])
+  }, [config, imageAspect, mapTexture, showAtmosphere])
 
   useFrame((_, delta) => {
     if (autoRotate && groupRef.current) {
@@ -508,17 +510,19 @@ function GlobeMesh({
       )}
 
       {/* Outer atmospheric glow ring */}
-      <mesh scale={1.035} raycast={() => null}>
-        <sphereGeometry args={[1, 64, 48]} />
-        <meshBasicMaterial
-          color={config.globeStyle?.atmosphereColor || '#4FE3D4'}
-          transparent
-          opacity={0.07}
-          side={THREE.BackSide}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-        />
-      </mesh>
+      {showAtmosphere && (
+        <mesh scale={1.035} raycast={() => null}>
+          <sphereGeometry args={[1, 64, 48]} />
+          <meshBasicMaterial
+            color={config.globeStyle?.atmosphereColor || '#4FE3D4'}
+            transparent
+            opacity={0.07}
+            side={THREE.BackSide}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+          />
+        </mesh>
+      )}
 
       <LabelProjector
         territories={territories}

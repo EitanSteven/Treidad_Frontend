@@ -1,6 +1,6 @@
 import { STORAGE_PUBLIC_BASE } from '../config/api'
 import { getRouteForEntry } from './mapping'
-import { parseMapEmbedFlags } from './mapSchema'
+import { parseMapEmbedDescriptor } from './mapSchema'
 
 function escapeHtml(text) {
   return text
@@ -198,16 +198,7 @@ export function parseMarkdown(md, notesIndex = [], options = {}) {
       flushPara()
       closeList()
       flushSegment()
-      const rawTag = mapEmbedMatch[1].toLowerCase()
-      const rawArg = mapEmbedMatch[2].trim()
-      const [targetPart, ...flags] = rawArg.split('|').map((s) => s.trim())
-      const parsedFlags = parseMapEmbedFlags(flags)
-      segments.push({
-        type: 'map-embed',
-        mode: rawTag === 'map2d' ? '2d' : '3d',
-        target: targetPart,
-        ...parsedFlags,
-      })
+      segments.push(parseMapEmbedDescriptor(mapEmbedMatch[1], mapEmbedMatch[2]))
       isFirstContentLine = false
       continue
     }

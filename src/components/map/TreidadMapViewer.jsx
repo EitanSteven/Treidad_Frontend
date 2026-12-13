@@ -53,12 +53,12 @@ export default function TreidadMapViewer({
   const fallbackZoneRef = useRef(null)
 
   useEffect(() => {
-    if (
-      resolvedMode !== '3d' ||
-      !showAtmosphere ||
-      externalAtmoRef ||
-      typeof document === 'undefined'
-    ) {
+    if (externalAtmoRef || typeof document === 'undefined') {
+      return
+    }
+    if (resolvedMode !== '3d' || !showAtmosphere) {
+      fallbackAtmoRef.current = {}
+      setInternalAtmoVersion((v) => v + 1)
       return
     }
     const nextStore = {}
@@ -87,12 +87,12 @@ export default function TreidadMapViewer({
   ])
 
   useEffect(() => {
-    if (
-      resolvedMode !== '3d' ||
-      !showBalances ||
-      externalZoneRef ||
-      typeof document === 'undefined'
-    ) {
+    if (externalZoneRef || typeof document === 'undefined') {
+      return
+    }
+    if (resolvedMode !== '3d' || !showBalances) {
+      fallbackZoneRef.current = null
+      setInternalZoneVersion((v) => v + 1)
       return
     }
     const zc = document.createElement('canvas')

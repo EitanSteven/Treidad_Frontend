@@ -29,6 +29,7 @@ export const GLOBE_FRAGMENT_SHADER = /* glsl */ `
   uniform float uEdgeFeather;
   uniform vec3 uFillColor;
   uniform vec3 uAtmosphereColor;
+  uniform float uAtmosphereGlow;
   uniform float uGraticuleOpacity;
   uniform vec3 uSunDir;
 
@@ -126,7 +127,7 @@ export const GLOBE_FRAGMENT_SHADER = /* glsl */ `
     float light = 0.56 + 0.52 * diffuse;
     float fresnel = pow(1.0 - max(dot(worldN, viewDir), 0.0), 3.4);
 
-    vec3 finalColor = surfaceColor * light + uAtmosphereColor * fresnel * 0.48;
+    vec3 finalColor = surfaceColor * light + uAtmosphereColor * fresnel * 0.48 * uAtmosphereGlow;
     gl_FragColor = vec4(finalColor, 1.0);
   }
 `;
