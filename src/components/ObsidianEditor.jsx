@@ -296,6 +296,21 @@ export default function ObsidianEditor({
     return () => window.removeEventListener('keydown', handleTabToggle)
   }, [imageModalOpen, isFullscreen, spellMenu, viewMode, wikilinkCtx, wikilinkMatches.length])
 
+  useEffect(() => {
+    const handleGlobalSave = (e) => {
+      if (e.defaultPrevented) return
+      const mod = e.metaKey || e.ctrlKey
+      if (!mod || e.shiftKey || e.altKey || e.key.toLowerCase() !== 's') return
+      const insideEditor = Boolean(editorRootRef.current?.contains(document.activeElement))
+      if (!isFullscreen && !insideEditor) return
+      e.preventDefault()
+      onSaveShortcut?.()
+    }
+
+    window.addEventListener('keydown', handleGlobalSave)
+    return () => window.removeEventListener('keydown', handleGlobalSave)
+  }, [isFullscreen, onSaveShortcut])
+
   const updateTextareaAndCursor = useCallback(
     (nextValue, selStart, selEnd = selStart) => {
       onChange(nextValue)

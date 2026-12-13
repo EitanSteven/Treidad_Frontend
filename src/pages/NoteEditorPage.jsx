@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
+  AlertCircle,
   ArrowLeft,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   ExternalLink,
   Feather,
   Image as ImageIcon,
+  Loader2,
   Save,
   Trash2,
   X,
@@ -151,9 +155,20 @@ function NoteEditorWorkspace({ id, isEditMode, fetchedNote, notesIndex }) {
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [saveNotice, setSaveNotice] = useState('')
+  const [saveToast, setSaveToast] = useState(null)
   const [pendingDraft, setPendingDraft] = useState(() => readPendingDraft(draftKey, initialForm))
   const [imagePickerMode, setImagePickerMode] = useState(null)
   const [deleteOpen, setDeleteOpen] = useState(false)
+
+  // Auto-ocultar la notificación Toast tras completar o fallar el guardado
+  useEffect(() => {
+    if (!saveToast || saveToast.type === 'saving') return undefined
+    const timeoutMs = saveToast.type === 'error' ? 6000 : 3800
+    const timer = window.setTimeout(() => {
+      setSaveToast((curr) => (curr?.id === saveToast.id ? null : curr))
+    }, timeoutMs)
+    return () => window.clearTimeout(timer)
+  }, [saveToast])
 
   // Guardado automático de borrador local
   useEffect(() => {
@@ -189,14 +204,27 @@ function NoteEditorWorkspace({ id, isEditMode, fetchedNote, notesIndex }) {
     const cleanCategory = form.categoria.trim()
 
     if (!cleanTitle || !cleanSlug || !cleanCategory) {
-      setSaveError('Título, slug y categoría son obligatorios.')
+      const msg = 'Título, slug y categoría son obligatorios.'
+      setSaveError(msg)
       setPropsOpen(true)
+      setSaveToast({
+        id: Date.now(),
+        type: 'error',
+        title: 'Faltan metadatos obligatorios',
+        detail: msg,
+      })
       return
     }
 
     setSaving(true)
     setSaveError('')
     setSaveNotice('')
+    setSaveToast({
+      id: Date.now(),
+      type: 'saving',
+      title: isEditMode ? 'Guardando cambios...' : 'Creando nota...',
+      detail: cleanTitle,
+    })
 
     const payload = {
       title: cleanTitle,
@@ -215,8 +243,19 @@ function NoteEditorWorkspace({ id, isEditMode, fetchedNote, notesIndex }) {
         } catch {
           // Ignorar
         }
+        const savedAt = new Date().toLocaleTimeString('es-AR', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        })
         setPendingDraft(null)
         setSaveNotice('Cambios guardados correctamente.')
+        setSaveToast({
+          id: Date.now(),
+          type: 'success',
+          title: 'Cambios guardados correctamente',
+          detail: `${cleanTitle} · ${savedAt}`,
+        })
         if (updated) {
           setForm((prev) => ({
             ...prev,
@@ -242,7 +281,14 @@ function NoteEditorWorkspace({ id, isEditMode, fetchedNote, notesIndex }) {
         })
         return
       }
-      setSaveError(err?.message || 'No se pudo guardar la nota.')
+      const errMsg = err?.message || 'No se pudo guardar la nota.'
+      setSaveError(errMsg)
+      setSaveToast({
+        id: Date.now(),
+        type: 'error',
+        title: 'No se pudo guardar la nota',
+        detail: errMsg,
+      })
     } finally {
       setSaving(false)
     }
@@ -602,6 +648,66 @@ function NoteEditorWorkspace({ id, isEditMode, fetchedNote, notesIndex }) {
           navigate('/notes', { replace: true })
         }}
       />
+
+      {/* Notificación Toast flotante visible incluso sobre el editor en pantalla completa */}
+      <AnimatePresence>
+        {saveToast && (
+          <motion.div
+            key={saveToast.id}
+            role={saveToast.type === 'error' ? 'alert' : 'status'}
+            aria-live={saveToast.type === 'error' ? 'assertive' : 'polite'}
+            initial={{ opacity: 0, y: 18, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.96 }}
+            transition={{ duration: 0.18 }}
+            className={`fixed bottom-12 right-5 z-[70] flex max-w-sm items-start gap-3 border px-4 py-3 shadow-2xl backdrop-blur-md hex-clip-sm ${
+              saveToast.type === 'success'
+                ? 'border-[#5EBD70]/65 bg-abyss/95 text-[#8BE39B]'
+                : saveToast.type === 'error'
+                  ? 'border-ember/65 bg-abyss/95 text-ember'
+                  : 'border-gold/60 bg-abyss/95 text-gold-light'
+            }`}
+          >
+            <div className="mt-0.5 shrink-0">
+              {saveToast.type === 'success' ? (
+                <CheckCircle2 size={18} aria-hidden="true" />
+              ) : saveToast.type === 'error' ? (
+                <AlertCircle size={18} aria-hidden="true" />
+              ) : (
+                <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+              )}
+            </div>
+
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <p className="text-xs font-bold uppercase tracking-[0.1em]">{saveToast.title}</p>
+              {saveToast.detail && (
+                <p className="truncate font-mono text-[11px] text-text-secondary">
+                  {saveToast.detail}
+                </p>
+              )}
+              {saveToast.type === 'success' && publishedRoute && (
+                <Link
+                  to={publishedRoute}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 pt-1 font-mono text-[11px] text-cyan hover:text-gold transition-colors"
+                >
+                  Ver publicada <ExternalLink size={11} aria-hidden="true" />
+                </Link>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSaveToast(null)}
+              aria-label="Cerrar notificación"
+              className="shrink-0 text-text-muted hover:text-text-primary transition-colors"
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
